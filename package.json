@@ -1,0 +1,8 @@
+{
+  "name": "wormser-zeitpost",
+  "private": true,
+  "scripts": {
+    "build": "node validate.cjs",
+    "test": "node validate.cjs"
+  }
+}

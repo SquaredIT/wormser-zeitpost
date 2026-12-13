@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wormser Zeitpost · Worms am Rhein entdecken</title>
+<meta name="description" content="Neun Orte in Worms. Entdecke den Stadtplan von 1878, vergleiche alte Postkarten mit neueren Fotos und gestalte deine eigene Zeitpost.">
+<meta name="theme-color" content="#fcfaf3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Zeitpost">
+<link rel="icon" href="assets/signet.svg">
+<link rel="preload" href="fonts/GrenzeGotisch.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="daten.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="zeitpost.css"><script defer src="bildarchiv.js"></script><script defer src="walk.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="#bruecke" aria-label="Wormser Zeitpost, Start"><img src="assets/signet.svg" alt=""><span>Wormser Zeitpost</span></a>
+  <nav aria-label="Ansicht"><button id="showmap" aria-pressed="true"><i data-icon="map"></i>Stadtkarte</button><button id="showtime" aria-pressed="false"><i data-icon="history"></i>Zeitleiste</button><button id="cityalbum" aria-haspopup="dialog"><i data-icon="image"></i>Bildarchiv</button><button id="show3d" aria-haspopup="dialog"><i data-icon="cube"></i>3D<span>-Rundgang</span></button></nav>
+  <div class="tools">
+    <button class="icon" id="sound" title="Klang einschalten" aria-label="Klang einschalten" aria-pressed="false"><i data-icon="mute"></i></button>
+    <button class="icon" id="about" title="Über die Zeitpost und Quellen" aria-label="Über die Zeitpost und Quellen"><i data-icon="info"></i></button>
+    <button class="btn red write" aria-label="Postkarte schreiben"><i data-icon="pen"></i><span>Postkarte schreiben</span></button>
+  </div>
+</header>
+<main id="stage">
+  <section id="map" aria-label="Interaktive Stadtkarte von Worms">
+    <div id="canvas" role="group" aria-label="Karte verschieben und Orte auswählen" tabindex="0">
+      <div id="tiles"><img id="modern" alt="" draggable="false"><img id="historic" alt="" width="3840" height="3298" draggable="false"></div>
+      <div id="labels" aria-hidden="true"></div><div id="pins"></div>
+    </div>
+    <div class="mapmode group" aria-label="Kartenjahr"><button id="now" aria-pressed="true">Heute</button><button id="past" aria-pressed="false">1878</button></div>
+    <div class="north" aria-hidden="true">N<svg viewBox="0 0 42 46"><path fill="currentColor" d="M21 0 33 40 21 32 9 40Z"/><path fill="#fffdf5" d="M21 5V30L30 36Z"/></svg></div>
+    <div class="zoom"><button class="icon" id="reset" title="Alle Orte zeigen" aria-label="Alle Orte zeigen"><i data-icon="fit"></i></button>
+      <div><button class="icon" id="plus" title="Vergrößern" aria-label="Vergrößern"><i data-icon="plus"></i></button><button class="icon" id="minus" title="Verkleinern" aria-label="Verkleinern"><i data-icon="minus"></i></button></div>
+    </div>
+    <div class="credit" id="mapcredit"></div>
+    <div id="scale"></div><button class="watch"><i data-icon="play"></i>Zeitreise abspielen</button>
+  </section>
+  <section id="timeline" hidden aria-label="Zeitleiste"></section>
+  <article id="feature" aria-live="polite"></article>
+</main>
+<footer><button class="icon turn" id="prev" title="Voriger Ort" aria-label="Voriger Ort"><i data-icon="left"></i></button>
+ <div id="strip" aria-label="Alle Stationen"></div>
+ <button class="icon turn" id="next" title="Nächster Ort" aria-label="Nächster Ort"><i data-icon="right"></i></button>
+</footer>
+<dialog id="panel" aria-labelledby="modal-title"><div id="inside"></div></dialog>
+<dialog id="walk" aria-label="Worms um 1900 in 3D"></dialog>
+<audio id="river" src="assets/rhein.mp3" preload="none" loop></audio>
+<div id="toast" role="status" hidden></div>
+<noscript>Bitte aktiviere JavaScript, um die Stadtkarte zu nutzen.</noscript>
+</body></html>

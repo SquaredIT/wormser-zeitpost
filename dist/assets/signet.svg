@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 68">
+<title>Brückentor über dem Rhein</title>
+<g fill="#a33725" fill-rule="evenodd">
+<path d="M32 1 43 23H21ZM31 7l-6 14h2l5-14ZM19 24h26v27h-4V40c0-12-18-12-18 0v11h-4zm4 2v3h2v-3zm5 0v3h2v-3zm6 0v3h2v-3zm5 0v3h2v-3z"/>
+<path id="turm" d="M14 10 7 28h14zm-1 7-3 9h1.6l2-9zM8 29h10v22H7v-4h1zm3 3v5h2v-5zm4 0v5h1.5v-5zM9 40v1h8v-1zM1 51h5v-7H1z"/>
+<use href="#turm" transform="translate(64) scale(-1 1)"/>
+<path d="M24 50v-9a8 8 0 0 1 16 0v9h-2v-9a6 6 0 0 0-12 0v9zM2 54q4 2 10 0t10 0 10 0 10 0 10 0 10 0v3q-4-2-10 0t-10 0-10 0-10 0-10 0-10 0zM10 60q5-2 12 0t10 0 10 0 11 0v2q-6 2-11 0t-10 0-10 0-12 0z"/>
+</g></svg>

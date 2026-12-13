@@ -1,0 +1,5 @@
+.DS_Store
+.hostinger/
+.openai/
+.env
+.env.*
