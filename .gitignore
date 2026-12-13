@@ -3,3 +3,4 @@
 .openai/
 .env
 .env.*
+*.blend[0-9]*

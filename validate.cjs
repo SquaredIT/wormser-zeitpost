@@ -26,6 +26,17 @@ console.log(data.stops.length+' Orte, '+data.chronology.length+' Szenen, '+Objec
 for(const k of Object.keys(data.images))exists('mini/'+k+'.jpg');
 assert.ok(fs.statSync('dist/mini/1878.jpg').size<100000,'Stadtplan als kleine Vorschau liefern');
 for(const f of ['zeitpost.css','walk.js','world/atelier.js','world/licht.js','world/three.module.min.js','world/three.core.min.js','world/bridge.js','world/brunnen.js','world/dom.js','world/kirche.js','world/stadt.js','world/rhein.js','world/strasse.js','world/bahnhof.js','world/luther.js','world/innenstadt.js','world/LICENSE.txt'])exists(f);
+exists('world/GLTFLoader.js');
+const fountain=fs.readFileSync('dist/models/gerechtigkeitsbrunnen.glb');
+assert.equal(fountain.toString('ascii',0,4),'glTF');
+assert.equal(fountain.readUInt32LE(4),2);
+assert.equal(fountain.readUInt32LE(8),fountain.length);
+const model=JSON.parse(fountain.toString('utf8',20,20+fountain.readUInt32LE(12)));
+assert.ok(model.buffers.every(b=>!b.uri)&&!model.images?.some(img=>img.uri),'Der Brunnen muss ohne externe Dateien laden');
+for(const name of ['Justitia','Herkules','Neptun'])assert.ok(model.nodes.some(n=>n.name?.includes(name)),name);
+const parts=model.meshes.flatMap(m=>m.primitives);
+assert.ok(parts.every(p=>p.attributes.COLOR_0!=null),'Steinfarben beim GLB-Export erhalten');
+console.log('Gerechtigkeitsbrunnen aus Blender geprüft, '+parts.reduce((sum,p)=>sum+model.accessors[p.indices].count/3,0)+' Dreiecke.');
 const w=fs.readFileSync('dist/walk.js','utf8');
 const rec=vm.runInNewContext(fs.readFileSync('dist/daten.js','utf8')+';'+fs.readFileSync('dist/bildarchiv.js','utf8')+';({records,townPictures,findPictures})',{document:{addEventListener(){}}});
 const views=vm.runInNewContext(w.slice(w.indexOf('const views='), w.indexOf(' const obstacles='))+';views');

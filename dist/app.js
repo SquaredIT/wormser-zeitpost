@@ -511,7 +511,7 @@ function ensureMap(){
  modern.src='assets/worms.svg';
  switchLayer(0);fit();choose(selected,false)
 }
-selected=Math.max(0,get(location.hash.replace(/^#(?:3d\/)?/,'')));
+selected=Math.max(0,get(location.hash.replace(/^#(?:3d\/)?/,'').split('/')[0]));
 
 
 // Slideshow. The soundtrack and the reading positions are restored on exit.

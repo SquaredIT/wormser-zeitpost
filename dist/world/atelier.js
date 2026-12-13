@@ -117,7 +117,7 @@ function batch(root){
  }
  return output
 }
-function landscape(key){
+function landscape(key,fountainGroup){
  const kit=kitFactory(),g=new T.Group();
  if(key==='bruecke'){
   g.add(makeBridge(T,kit),makeRhine(T,kit));
@@ -125,7 +125,7 @@ function landscape(key){
   for(let [x,z,r] of [[-11,4,2.7],[29,-4.2,-1.25],[118,4.55,-2.8],[263,-4.1,.1],[333,4,.6]]){
    let pair=makePeople(T,kit);pair.position.set(x,.12,z);pair.rotation.y=r;g.add(pair)
   }
- }else if(key==='stadt')g.add(makeTown(T,kit));
+ }else if(key==='stadt')g.add(makeTown(T,kit,fountainGroup));
  else if(key==='bahnhof')g.add(makeBahnhof(T,kit));
  else if(key==='luther')g.add(makeLuther(T,kit));
  else g.add(makeCenter(T,kit,key));
@@ -134,22 +134,50 @@ function landscape(key){
 function release(scene){
  scene?.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();o.shadow?.dispose()})
 }
-export function atelier(canvas){
+export function atelier(canvas,redraw){
  const camera=new T.PerspectiveCamera(62,1,.075,1500),sky=noiseSky(),sunDir=new T.Vector3(-.72,1,.51).normalize();
- let renderer=null,soft=null,world=null,current='',dome=null;
+ let renderer=null,soft=null,world=null,current='',dome=null,fountain=null;
  const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'});
  if(gl){
   renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate=false
  }else soft=rasterizer(canvas,sky,sunDir);
+ async function detailFountain(){
+  const slot=fountain;
+  if(!slot||slot.pending)return;
+  slot.pending=true;
+  try{
+   const {GLTFLoader}=await import('./GLTFLoader.js');
+   if(slot!==fountain)return;
+   const url=new URL('../models/gerechtigkeitsbrunnen.glb',import.meta.url);
+   const {scene}=await new GLTFLoader().loadAsync(url.href);
+   if(slot!==fountain||!scene?.getObjectByProperty('isMesh',true)){release(scene);slot.pending=false;return}
+   scene.applyMatrix4(slot.matrix);
+   scene.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
+   // The fallback shares materials with the town. Release both together on exit.
+   slot.preview.visible=false;
+   world.add(scene);fountain=null;
+   renderer.shadowMap.needsUpdate=true;
+   redraw?.()
+  }catch{
+   // Offline or failed import: keep the complete procedural model and retry on re-entry.
+   slot.pending=false
+  }
+ }
  function load(id){
   const river=id==='bruecke',key=['dom','marktplatz'].includes(id)?'stadt':id;
   const [centerX,centerZ,radius]=({bruecke:[174.5,0,207],stadt:[-78,-38,152],luther:[0,0,42],bahnhof:[-5,0,76],obermarkt:[0,14,54],ludwigsplatz:[9,-5,65]})[key];
-  if(current===key&&world)return;
-  release(world);world=null;current=null;
-  const geo=landscape(key);world=new T.Scene();world.add(geo);current=key;
+  if(current===key&&world){if(id==='marktplatz')detailFountain();return}
+  release(world);world=null;current=null;fountain=null;
+  const group=renderer&&key==='stadt'?new T.Group():null;
+  const geo=landscape(key,group);world=new T.Scene();world.add(geo);current=key;
   if(!renderer){soft.load(geo,river,centerX,centerZ,radius);return}
+  if(group){
+   fountain={matrix:group.children[0].matrix,preview:batch(group)};
+   world.add(fountain.preview);
+   if(id==='marktplatz')detailFountain()
+  }
   world.background=new T.Color(0xf6e6cc);
   world.fog=new T.FogExp2(0xf5e2c5,river?.00265:.00445);
   const tex=new T.CanvasTexture(sky);tex.colorSpace=T.SRGBColorSpace;
@@ -173,5 +201,5 @@ export function atelier(canvas){
    dome.position.copy(camera.position);renderer.render(world,camera)
   }else soft.draw(camera,w,h,moving)
  }
- return {load,paint,dispose(){release(world);renderer?.dispose();world=null;soft=null}}
+ return {load,paint,dispose(){release(world);renderer?.dispose();world=null;soft=null;fountain=null}}
 }

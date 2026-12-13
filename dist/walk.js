@@ -5,7 +5,7 @@
  const views={
   marktplatz:[
    ['Am Markt',-15.5,1.72,40,1,18,4,73,'marktplatz-alt'],
-   ['Gerechtigkeitsbrunnen',-15,1.72,38,-6.8,3.8,32.4,49,'marktplatz-alt'],
+   ['Gerechtigkeitsbrunnen',-14.2,1.72,34.8,-6.8,3.3,32.4,55,'marktplatz-alt'],
    ['Die Ladenzeile',-3,1.72,-34,-26,9,-7,65,'zeno0'],
    ['Über den Dächern',-65,42,58,0,10,0,56,'1878'],
    ['An der Petersstraße',14,1.72,-25,7,15,-3,92,'marktplatz-alt']
@@ -94,12 +94,15 @@
  }
  function pose(n){
   moved=false;idx=(n+views[id].length)%views[id].length;resetInput();
+  const hash='#3d/'+id+(idx?'/'+(idx+1):'');
+  if(location.hash!==hash)history.replaceState(history.state,'',hash);
   let label,X,Y,Z,imageKey;
   [label,x,y,z,X,Y,Z,fov,imageKey]=views[id][idx];air=y>3||y<0;
   let aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);
   if(aspect<.92){
    if(id==='dom'&&!idx){x=-145;z=51;X=-147;Y=23;Z=-5;fov=83}
    if(id==='marktplatz'&&!idx){x=-18;z=41;X=0;Y=19;Z=3;fov=77}
+   if(id==='marktplatz'&&idx===1)fov=clamp(Math.atan(.34/aspect)*360/Math.PI,55,80);
    if(id==='luther'&&!idx){x=5.1;z=22.8;fov=Math.max(59,2*Math.atan(.424/aspect)*180/Math.PI)}
    if(id==='luther'&&air)fov=57;
    if(id==='bahnhof'&&!idx){x=0;z=37;Y=12;fov=63}
@@ -215,18 +218,18 @@
   $$('[data-site]').forEach(b=>b.onclick=()=>load(b.dataset.site));
   $('#refpic').onpointerdown=resetInput
  }
- async function load(site){
+ async function load(site,view=0){
   id=site;$('#where3d').value=id;const own=++stamp;cancelAnimationFrame(frame);frame=0;resetInput();
   $('.guide').hidden=true;$('#tips').setAttribute('aria-expanded',false);
   $('.walkwait').hidden=false;$('.walkwait span').textContent=places[id]+' wird aufgebaut …';
   $$('[data-site]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.site===id));
   $('.walkfoot').inert=true;$('.terrace').inert=true;
-  history.replaceState(history.state,'','#3d/'+id);
   try{
    const lib=await import('./world/atelier.js');
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    if(stamp!==own||!walk.open)return;
-   render??=lib.atelier(canvas);render.load(site);pose(0);intro();cancelAnimationFrame(frame);loop(performance.now());
+   render??=lib.atelier(canvas,()=>{if(walk.open&&!$('.terrace').inert){dirty=true;draw()}});
+   render.load(site);pose(view);intro();cancelAnimationFrame(frame);loop(performance.now());
    $('.walkwait').hidden=true;$('.walkfoot').inert=false;$('.terrace').inert=false;
    canvas.focus({preventScroll:true})
   }catch(error){
@@ -234,12 +237,12 @@
    console.error(error);$('.walkwait span').textContent='Die Szene konnte nicht geladen werden. Wähle einen Ort, um es nochmals zu versuchen.';
   }
  }
- function open(site){
+ function open(site,view=0){
   entryFocus=document.activeElement;
   if(!location.hash.startsWith('#3d/'))history.pushState({fromWorms:true},'','#3d/'+site);
   else if(!history.state?.fromWorms&&curr().id!==site)choose(get(site),false);
   restoreHash='#'+curr().id;
-  walk.innerHTML=mount();walk.showModal();document.body.classList.add('walking');canvas=$('#ground');bindInput();load(site)
+  walk.innerHTML=mount();walk.showModal();document.body.classList.add('walking');canvas=$('#ground');bindInput();load(site,view)
  }
  walk.onclose=()=>{
   stamp++;cancelAnimationFrame(frame);frame=0;clearTimeout(hintClock);
@@ -266,10 +269,11 @@
   if(panel.open)panel.close();open(b.dataset.walk||(Object.hasOwn(places,curr().id)?curr().id:'marktplatz'))
  });
  const route=()=>{
-  const dest=location.hash.startsWith('#3d/')?location.hash.slice(4):'';
+  const [,dest,number]=location.hash.match(/^#3d\/([a-z]+)(?:\/(\d+))?$/)||[];
   if(Object.hasOwn(places,dest)){
+   const view=number>0&&number<=views[dest].length?number-1:0;
    if(panel.open)panel.close();
-   if(walk.open)load(dest);else open(dest);
+   if(walk.open)load(dest,view);else open(dest,view);
    return
   }
   if(walk.open){if(panel.open)panel.close();walk.close()}

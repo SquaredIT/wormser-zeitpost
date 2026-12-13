@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worms von oben · Wormser Zeitpost</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1b342f;--red:#a63623;--paper:#fcfaf3;--line:#cfcbbc}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{width:min(1160px,93%);margin:auto;min-height:100svh;display:grid;align-content:center;
+ grid-template-columns:1fr min(60vw,82svh,740px,calc(100% - 360px));gap:0 clamp(20px,4vw,70px);padding:24px 0}
+header{align-self:end}
+.brand{display:flex;align-items:center;gap:12px;color:var(--red);font:bold 1.25rem Georgia,serif;letter-spacing:-.03em}
+h1{font:bold clamp(3rem,5.6vw,5.5rem)/.98 Georgia,serif;letter-spacing:-.055em;margin:28px 0 16px;text-wrap:balance}
+p{margin:0 0 18px;text-wrap:pretty}
+figure{grid-area:1/2/4/3;align-self:center;position:relative;margin:0;aspect-ratio:1;overflow:hidden;
+ --pos:50%;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:ew-resize}
+img,.photo,input{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+input{opacity:0;margin:0}
+figure:has(:focus-visible),button:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+.early{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+.late{clip-path:inset(0 0 0 var(--pos))}
+time{position:absolute;top:3%;left:3%;font:bold clamp(.78rem,1.3vw,1rem) Georgia,serif;background:var(--paper);padding:7px 10px}
+.late time{left:auto;right:3%;background:var(--ink);color:white}
+.edge{position:absolute;inset:0 auto 0 var(--pos);width:3px;transform:translateX(-50%);background:white;box-shadow:0 0 5px #0007}
+.edge svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;background:var(--paper);box-shadow:0 1px 6px #0006}
+.scale{position:absolute;bottom:3%;left:3%;width:20%;color:white;text-shadow:0 1px 3px black;text-align:center;font-size:.8rem;font-weight:bold}
+.scale::after{content:"";display:block;height:5px;border:2px solid;border-top:0;filter:drop-shadow(0 1px 2px black)}
+section{padding:18px 0;border-block:1px solid var(--line);align-self:center}
+h2{font:bold 1.15rem Georgia,serif;margin:0 0 10px}
+.years{display:flex;gap:6px;flex-wrap:wrap}
+button{flex:auto;min-height:44px;background:transparent;color:inherit;border:1px solid var(--line);border-radius:5px;
+ font:600 clamp(.76rem,3.8vw,.85rem) system-ui,sans-serif;cursor:pointer;padding:4px;white-space:nowrap;touch-action:manipulation}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+section p{font-size:.87rem;margin:10px 0 0}
+aside{margin-top:22px;align-self:start}
+aside h2{color:var(--red);margin-bottom:5px}
+footer{font-size:.79rem;line-height:1.6;color:#53625b}
+a{color:inherit;text-underline-offset:3px}
+@media(max-width:900px),(max-aspect-ratio:1/1){
+ main{display:block;width:min(94%,650px);padding:20px 0}
+ h1{font-size:clamp(2rem,9vw,3rem);margin:14px 0 8px}
+ .brand{font-size:1.05rem;gap:7px}
+ .brand svg{width:39px;height:26px}
+ header p{font-size:.92rem;margin-bottom:12px}
+ section{border-top:none;padding:14px 0}
+ aside{margin-top:16px}
+}
+</style>
+<main>
+ <header>
+  <div class="brand">
+   <svg width="54" height="38" viewBox="0 0 54 38" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+    <path d="M5 26V13l4-9 4 9v12m5 0V10l4-8 4 8v16M5 14h8m5-3h8m1 4h11l6 7v5M27 21h16M9 17v4m13-7v5m10 4v3m6-3v3"/>
+    <path d="M1 30q6-3 13 0t13 0 13 0 13 0M1 35q6-3 13 0t13 0 13 0 13 0"/>
+   </svg>
+   Wormser Zeitpost
+  </div>
+  <h1>Worms von oben</h1>
+  <p>Dom und Marktplatz aus der Luft. Drei Flüge zeigen dieselben 500 × 500 Meter Innenstadt.</p>
+ </header>
+ <figure aria-label="Luftbilder der Wormser Innenstadt, Norden oben">
+  <div class="photo late"><img src="2025.jpg" alt="Innenstadt 2025"><time>20.06.2025</time></div>
+  <div class="photo early"><img src="1997.jpg" alt="Innenstadt 1997"><time>11.08.1997</time></div>
+  <span class="scale">100 m</span>
+  <span class="edge"><svg width="44" height="44" aria-hidden="true"><path d="M17 16l-6 6 6 6m10-12 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></span>
+  <input type="range" min="0" max="100" value="50" aria-label="Anteil des älteren Luftbilds" aria-describedby="hint">
+ </figure>
+ <section>
+  <h2>Jahre vergleichen</h2>
+  <div class="years" role="group" aria-label="Jahrespaare">
+   <button aria-pressed="true" data-years="1997,2025">1997 ↔ 2025</button>
+   <button aria-pressed="false" data-years="1997,2003">1997 ↔ 2003</button>
+   <button aria-pressed="false" data-years="2003,2025">2003 ↔ 2025</button>
+  </div>
+  <p id="hint">Zieh die Linie über das Bild oder nutze die Pfeiltasten.</p>
+ </section>
+ <aside>
+  <h2>Schon entdeckt?</h2>
+  <p>Schau links vom Dom auf die große Kreuzung. Auf welchem der drei Luftbilder siehst du dort zum ersten Mal einen Kreisverkehr?</p>
+  <footer>
+   <a href="https://www.geoportal.rlp.de/article/Historische_Luftbilder/" rel="noreferrer">Amtliche Orthofotos Rheinland-Pfalz</a><br>
+   ©GeoBasis-DE / LVermGeoRP 2026, <a href="https://www.govdata.de/dl-de/by-2-0" rel="noreferrer">dl-de/by-2-0</a>,
+   <a href="https://lvermgeo.rlp.de/geodaten-geoshop/open-data" rel="noreferrer">www.lvermgeo.rlp.de</a> [Daten bearbeitet]
+  </footer>
+ </aside>
+</main>
+<script>
+const figure=document.querySelector('figure'), range=figure.querySelector('input');
+const dates={1997:'11.08.1997',2003:'16.06.2003',2025:'20.06.2025'};
+function setPosition(percent){
+ const pos=Math.max(0,Math.min(100,percent));
+ figure.style.setProperty('--pos',pos+'%');
+ range.value=Math.round(pos);
+ range.setAttribute('aria-valuetext',range.value+' Prozent vom '+figure.querySelector('.early time').textContent);
+}
+range.oninput=()=>setPosition(+range.value);
+const buttons=document.querySelectorAll('button');
+for(const button of buttons)button.onclick=()=>{
+ const years=button.dataset.years.split(',');
+ ['.early','.late'].forEach((side,i)=>{
+  const photo=figure.querySelector(side);
+  photo.querySelector('img').src=years[i]+'.jpg';
+  photo.querySelector('img').alt='Innenstadt '+years[i];
+  photo.querySelector('time').textContent=dates[years[i]];
+ });
+ for(const b of buttons)b.setAttribute('aria-pressed',b===button);
+ setPosition(50);
+};
+let drag;
+const move=x=>setPosition(100*(x-drag.left)/drag.width);
+figure.onpointerdown=e=>{
+ if(drag||!e.isPrimary||e.button!==0)return;
+ const {left,width}=figure.getBoundingClientRect();
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,left,width,active:e.pointerType!=='touch'};
+ figure.setPointerCapture(e.pointerId);
+ if(drag.active){e.preventDefault();range.focus({preventScroll:true});move(e.clientX)}
+};
+figure.onpointermove=e=>{
+ if(drag?.id!==e.pointerId)return;
+ const dx=Math.abs(e.clientX-drag.x),dy=Math.abs(e.clientY-drag.y);
+ if(!drag.active&&(dx<4||dy>dx))return;
+ drag.active=true;
+ move(e.clientX);
+};
+figure.onpointerup=e=>{
+ if(drag?.id!==e.pointerId)return;
+ if(drag.active||Math.abs(e.clientY-drag.y)<6)move(e.clientX);
+ drag=null;
+};
+figure.onpointercancel=figure.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null};
+setPosition(50);
+</script>
+</html>

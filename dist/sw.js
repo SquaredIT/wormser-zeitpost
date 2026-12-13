@@ -18,7 +18,7 @@ self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);
  if(request.method!=='GET'||url.origin!==self.location.origin||request.headers.has('range'))return;
  const isHome=url.pathname===home.pathname||url.pathname===indexPath;
- if(!isHome&&!/\.(html|css|js|webmanifest|svg|png|jpg|woff2)$/.test(url.pathname))return;
+ if(!isHome&&!/\.(html|css|js|webmanifest|svg|png|jpg|woff2|glb)$/.test(url.pathname))return;
  const key=isHome?home.href:request;
  const revalidate=isHome||/\.(html|css|js|webmanifest)$/.test(url.pathname);
  const response=fetch(request,revalidate?{cache:'no-cache'}:{});

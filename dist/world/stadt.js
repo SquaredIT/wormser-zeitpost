@@ -7,7 +7,7 @@ import {makeStand,makeCart,makePeople} from './strasse.js';
 // Gruppe nach O. Rühl 1878 und den Achsen der Kirchen in der heutigen
 // Stadtkarte (OpenStreetMap, OpenFreeMap). Häuser nach Ansichten um 1900,
 // übrige Dachlandschaft und Straßenpersonal sind szenische Ergänzungen.
-export function makeTown(T,kit) {
+export function makeTown(T,kit,fountainGroup) {
  const root=new T.Group(),pi=Math.PI,box=new T.BoxGeometry(),sphere=new T.IcosahedronGeometry(1,0),cyl=new T.CylinderGeometry(1,1,1,10);
  let seed=814;
  function rnd(){return ((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}
@@ -204,7 +204,9 @@ export function makeTown(T,kit) {
  block(root,'stone',-115,.04,65,136,.16,8);
  place(root,makeDom(T,kit),-111,0,-5);
  place(markt,makeChurch(T,kit),0,.125,0);
- place(markt,makeFountain(T,kit),-6.8,0,32.4);
+ const fountain=place(markt,makeFountain(T,kit),-6.8,0,32.4);
+ // WebGL keeps the fountain separate from the baked town, in the same world pose.
+ if(fountainGroup)fountainGroup.attach(fountain);
  // Plakatsäule am westlichen Rand nach der Ansicht des Verlags Maul.
  for(let [mat,y,r0,r1,h] of [['stone',.276,.67,.67,.316],['dark',1.552,.558,.558,2.31],['stone',2.76,.584,.624,.182],['roof',3.052,.681,.09,.496],['brass',3.32,.081,.026,.188]]){
   block(markt,mat,-20,y,-5,1,1,1,new T.CylinderGeometry(r1,r0,h,18))
