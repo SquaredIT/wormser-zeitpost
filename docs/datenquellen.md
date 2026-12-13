@@ -2,11 +2,14 @@
 
 Stand 13.12.2026
 
+## Umgesetzt
+
+[Worms von oben](https://wormser-zeitpost.de/#luftbilder) zeigt Dom und Markt, Bahnhof und Rheinbrücke in den Jahren 1997, 2003 und 2025. [Quellen, Kartenausschnitte, 3D-Gebäude, Gelände und Denkmalpunkte](geodaten.md) sind separat dokumentiert.
+
 ## Meine Empfehlung für die nächste Version
 
-1. **Worms von oben.** [Lokale Vorschau](luftbilder/index.html) mit den drei Flügen von 1997, 2003 und 2025 testen. Der Ausschnitt und die Jahrespaare stehen fest. [Quellen, 3D-Gebäude, Gelände und Denkmalpunkte](geodaten.md) sind separat dokumentiert.
-2. **Eine echte Karte umdrehen.** Mit einer versandten und einer unbeschriebenen Karte beginnen. Wer die Vorderseite betrachtet hat, soll direkt erkennen, was auf der Rückseite verraten wird.
-3. **Vor der Ladentür.** Mit einem belegten Geschäft am Obermarkt und einem einzigen 3D-Blickpunkt testen. Erst nach erfolgreicher Zuordnung der historischen Hausnummern auf weitere Straßen ausweiten.
+1. **Eine echte Karte umdrehen.** Mit einer versandten und einer unbeschriebenen Karte beginnen. Wer die Vorderseite betrachtet hat, soll direkt erkennen, was auf der Rückseite verraten wird.
+2. **Vor der Ladentür.** Mit einem belegten Geschäft am Obermarkt und einem einzigen 3D-Blickpunkt testen. Erst nach erfolgreicher Zuordnung der historischen Hausnummern auf weitere Straßen ausweiten.
 
 Die Materialien unter `docs/` sind Recherche und Vorschau. Hostinger veröffentlicht nur `dist/`.
 

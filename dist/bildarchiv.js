@@ -93,6 +93,7 @@ function artCards(ids,back){
 function oldTown(){
  const places=['obermarkt','ludwigsplatz','marktplatz'];
  show('innen','Wormser Bildarchiv',archiveTabs('innen')+'<section class="atlas"><h3>Damals in Farbe</h3><p>Vergleiche drei Ansichten der Innenstadt mit ihren KI-Rekonstruktionen.</p>'+artCards(places,'innen')+'<div class="citywalk">'+places.map(id=>btn('line',stops[get(id)].name+' in 3D','cube','data-walk="'+id+'"')).join('')+'</div>'+
+ btn('line air-link','Worms von oben · Luftbilder 1997 bis 2025','layers','data-air="innenstadt"')+
  townGroups.map(([title,list],i)=>'<h3>'+title+'</h3>'+photoList(list)+(i===0?'<p class="archive-links">Im Stadtarchiv findest du auch '+link('https://www.worms.de/neu-de/bildung-bieten/Stadtarchiv/fotoarchiv.php','das Schuhhaus Kiefer um 1901')+' und '+link('https://www.worms.de/neu-de-wAssets/docs/bildung-bieten/Stadtarchiv/Fotoarchiv_Worms_Faltblatt_Web.pdf#page=14','die Kämmererstraße um 1911 auf Seite 14')+'.</p>':'')).join('')+'</section>')
 }
 function showEvidence(id){

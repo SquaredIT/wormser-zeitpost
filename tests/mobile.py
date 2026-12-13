@@ -55,6 +55,21 @@ def check_mobile(base):
         page.click('#cityalbum')
         page.click('[data-plate="marktplatz"]')
         check_drag(page, session)
+        page.click('.close')
+        page.wait_for_url(base + '#bruecke')
+        page.tap('#airView')
+        page.wait_for_selector('.air-pair')
+        assert page.url.endswith('#luftbilder/bruecke')
+        check_drag(page, session)
+        page.tap('[data-area="bahnhof"]')
+        page.tap('[data-years="1997-2003"]')
+        page.tap('#airZoom')
+        assert page.url.endswith('#luftbilder/bahnhof/1997-2003')
+        assert page.locator('.air-scale').inner_text() == '50 m'
+        assert page.locator('.air-after img').get_attribute('src') == 'luftbilder/bahnhof/2003.jpg'
+        page.go_back()
+        page.wait_for_selector('#panel', state='hidden')
+        assert page.url.endswith('#bruecke')
         assert not page.context.cookies()
         assert page.evaluate('caches.keys()') == []
         assert page.evaluate('navigator.serviceWorker.getRegistrations()') == []

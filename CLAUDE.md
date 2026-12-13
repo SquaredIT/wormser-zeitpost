@@ -2,7 +2,7 @@
 13.12.2026 · https://wormser-zeitpost.de ist als installierbare Web-App auf Hostinger veröffentlicht.
 GitHub SquaredIT/wormser-zeitpost ist privat. Hostinger Auto-Deploy ist für master aktiv.
 Gerechtigkeitsbrunnen als Blender-Modell unter `#3d/marktplatz/2`. Alle 32 Blickpunkte haben Direktlinks.
-Recherche in `docs/datenquellen.md` und `docs/geodaten.md`. Luftbildvergleich in `docs/luftbilder/index.html` bleibt ein lokaler Test.
+`#luftbilder` vergleicht Innenstadt, Bahnhof und Rheinbrücke 1997, 2003 und 2025 mit Detailzoom und 3D-Rückweg. Quellen in `docs/geodaten.md`.
 Nächster Schritt ist der Test auf physischen Mobilgeräten. Kein Cookie-Banner, Offline-Speicher nur auf Wunsch.
 
 ## Befehle
@@ -15,7 +15,7 @@ Nächster Schritt ist der Test auf physischen Mobilgeräten. Kein Cookie-Banner,
 
 ## Architektur
 - Klassische defer-Skripte teilen Bindungen. Daten vor Kartenlogik, dann Bildarchiv und Rundgang. 3D lädt erst beim Öffnen als ES-Modul.
-- Die Hash-Navigation startet zuletzt. Bei Direkteinstieg über `#innenstadt`, `#archiv` oder `#3d/<ort>` lädt die Karte erst beim Rückweg.
+- Die Hash-Navigation startet zuletzt. Bei Direkteinstieg über `#innenstadt`, `#archiv`, `#luftbilder/bahnhof/1997-2003` oder `#3d/<ort>` lädt die Karte erst beim Rückweg.
 - Dom und Marktplatz teilen eine Welt. Der Marktplatz lädt das GLB nur mit WebGL nach. Ohne WebGL oder bei Ladefehlern bleibt der vereinfachte Brunnen sichtbar.
 - Erst „Offline-Nutzung aktivieren“ speichert die Startkarte und registriert den Service Worker. Netz vor Cache, weitere Bilder und Modelle nach Abruf.
 

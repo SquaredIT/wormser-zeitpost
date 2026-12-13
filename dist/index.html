@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wormser Zeitpost · Worms am Rhein entdecken</title>
-<meta name="description" content="Neun Orte in Worms. Entdecke den Stadtplan von 1878, vergleiche alte Postkarten mit neueren Fotos und gestalte deine eigene Zeitpost.">
+<meta name="description" content="Entdecke Worms auf dem Stadtplan von 1878, vergleiche Luftbilder von 1997 bis 2025 und gestalte deine eigene Postkarte.">
 <meta name="author" content="Artur Kokoev · digiak.ai">
 <meta name="theme-color" content="#fcfaf3">
 <link rel="canonical" href="https://wormser-zeitpost.de/">
@@ -14,7 +14,7 @@
 <link rel="preload" href="fonts/GrenzeGotisch.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script defer src="daten.js"></script><script defer src="app.js"></script>
-<link rel="stylesheet" href="zeitpost.css"><script defer src="bildarchiv.js"></script><script defer src="walk.js"></script>
+<link rel="stylesheet" href="zeitpost.css"><script defer src="bildarchiv.js"></script><script defer src="luftbilder.js"></script><script defer src="walk.js"></script>
 </head>
 <body>
 <header>
@@ -32,7 +32,7 @@
       <div id="tiles"><img id="modern" alt="" draggable="false"><img id="historic" alt="" width="3840" height="3298" draggable="false"></div>
       <div id="labels" aria-hidden="true"></div><div id="pins"></div>
     </div>
-    <div class="mapmode group" aria-label="Kartenjahr"><button id="now" aria-pressed="true">Heute</button><button id="past" aria-pressed="false">1878</button></div>
+    <div class="mapmode group" role="group" aria-label="Kartenansicht"><button id="now" aria-pressed="true">Heute</button><button id="past" aria-pressed="false">1878</button><button id="airView" aria-haspopup="dialog"><i data-icon="layers"></i>Luftbilder</button></div>
     <div class="north" aria-hidden="true">N<svg viewBox="0 0 42 46"><path fill="currentColor" d="M21 0 33 40 21 32 9 40Z"/><path fill="#fffdf5" d="M21 5V30L30 36Z"/></svg></div>
     <div class="zoom"><button class="icon" id="reset" title="Alle Orte zeigen" aria-label="Alle Orte zeigen"><i data-icon="fit"></i></button>
       <div><button class="icon" id="plus" title="Vergrößern" aria-label="Vergrößern"><i data-icon="plus"></i></button><button class="icon" id="minus" title="Verkleinern" aria-label="Verkleinern"><i data-icon="minus"></i></button></div>

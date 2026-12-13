@@ -277,6 +277,8 @@
    return
   }
   if(walk.open){if(panel.open)panel.close();walk.close()}
+  const air=airRoute(location.hash);
+  if(air){showAir(air);return}
   if(isArchiveHash(location.hash)){
    showArchive(location.hash==='#innenstadt'?'innen':'archiv');
    return

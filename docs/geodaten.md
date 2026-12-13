@@ -4,9 +4,15 @@ Geprüft am 13.12.2026. Die Beispiele lassen sich ohne API-Schlüssel abrufen. F
 
 ## 1. Worms von oben
 
-[Lokalen Luftbildvergleich öffnen](luftbilder/index.html) oder `docs/luftbilder/index.html` doppelt anklicken. Die drei JPEGs im selben Ordner lassen.
+[Worms von oben](https://wormser-zeitpost.de/#luftbilder) vergleicht drei Orte an drei Flugtagen. Jeder Ausschnitt zeigt 500 × 500 m in `EPSG:25832`, Norden oben. Die [amtlichen Orthofotos](https://www.geoportal.rlp.de/article/Historische_Luftbilder/) liegen als JPEGs mit 1.000 × 1.000 Pixeln unter `dist/luftbilder/<ort>/<jahr>.jpg`. Beim Öffnen lädt die App nur das gewählte Bildpaar.
 
-Den vorhandenen Bildvergleich für Dom und Marktplatz nutzen. Die drei getesteten [Orthofotos des Landes](https://www.geoportal.rlp.de/article/Historische_Luftbilder/) zeigen denselben Ausschnitt von 500 × 500 m in `EPSG:25832`. Der WMS liefert je 1.000 × 1.000 Pixel als JPEG.
+| Ort | BBOX für den WMS | Detail |
+|---|---|---|
+| [Dom und Marktplatz](https://wormser-zeitpost.de/#luftbilder) | `453500,5497500,454000,5498000` | Kreuzung westlich des Doms |
+| [Bahnhof](https://wormser-zeitpost.de/#luftbilder/bahnhof) | `453300,5498000,453800,5498500` | Baugrube 2003 westlich der Gleise |
+| [Rheinbrücke](https://wormser-zeitpost.de/#luftbilder/bruecke) | `454750,5497500,455250,5498000` | Zweite Straßenbrücke |
+
+Die folgenden Links laden den Innenstadt-Ausschnitt. Für die anderen Orte den Parameter `BBOX` austauschen. Die [lokale Vorschau](luftbilder/index.html) enthält weiterhin nur die Innenstadt.
 
 | Flugdatum | WMS-Layer | Geprüfter Download |
 |---|---|---|
@@ -14,11 +20,11 @@ Den vorhandenen Bildvergleich für Dom und Marktplatz nutzen. Die drei getestete
 | 16.06.2003 | `rp_dop20_rgb_2003` | [Luftbild 2003](https://geo4.service24.rlp.de/wms/rp_hkdop20.fcgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=rp_dop20_rgb_2003&STYLES=&SRS=EPSG:25832&BBOX=453500,5497500,454000,5498000&WIDTH=1000&HEIGHT=1000&FORMAT=image/jpeg) |
 | 20.06.2025 | `rp_dop20_rgb_2025` | [Luftbild 2025](https://geo4.service24.rlp.de/wms/rp_hkdop20.fcgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=rp_dop20_rgb_2025&STYLES=&SRS=EPSG:25832&BBOX=453500,5497500,454000,5498000&WIDTH=1000&HEIGHT=1000&FORMAT=image/jpeg) |
 
-Flugdaten über [GetFeatureInfo](https://geo4.service24.rlp.de/wms/rp_hkdop20.fcgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetFeatureInfo&X=500&Y=500&INFO_FORMAT=application/vnd.ogc.gml&QUERY_LAYERS=rp_dop20_info_1997&LAYERS=rp_dop20_rgb_1997&STYLES=&SRS=EPSG:25832&BBOX=453500,5497500,454000,5498000&WIDTH=1000&HEIGHT=1000&FORMAT=image/jpeg) je Kachel prüfen. Für 1994 und 2015 blieb die Innenstadt im Test leer.
+Für 1997 und 2003 wurde das Flugdatum je Kachel über [GetFeatureInfo](https://geo4.service24.rlp.de/wms/rp_hkdop20.fcgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetFeatureInfo&X=500&Y=500&INFO_FORMAT=application/vnd.ogc.gml&QUERY_LAYERS=rp_dop20_info_1997&LAYERS=rp_dop20_rgb_1997&STYLES=&SRS=EPSG:25832&BBOX=453500,5497500,454000,5498000&WIDTH=1000&HEIGHT=1000&FORMAT=image/jpeg) geprüft. Für 2025 zeigt die [Metadatenebene der Landesvermessung](https://geo4.service24.rlp.de/wms/rp_dop20.fcgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=rp_dop20_info&STYLES=&SRS=EPSG:25832&BBOX=452000,5496000,456000,5500000&WIDTH=950&HEIGHT=950&FORMAT=image/png) den 20.06.2025 für alle drei Ausschnitte. Für 1994 und 2015 blieb die Innenstadt im Test leer.
 
 ## 2. Gelände und heutige Gebäude für Blender
 
-Für den Ausschnitt oben reichen zwei Dateien. Beide Downloadadressen antworteten beim Test mit HTTP 200.
+Für die Innenstadt reichen zwei Dateien. Beide Downloadadressen antworteten beim Test mit HTTP 200.
 
 - [LoD2 der Innenstadt, CityGML, 92 MB](https://geobasis-rlp.de/data/geb3dlo/current/gml/LoD2_32_452_5496_2_RP.gml) liefert heutige Gebäudekörper mit [standardisierten Dachformen](https://lvermgeo.rlp.de/produktinformationen/geotopografie/3d-geodaten/3d-gebaeudemodell).
 - [DGM1 der Innenstadt, GeoTIFF, 1,34 MB](https://geobasis-rlp.de/data/dgm1/current/tif/dgm1_32_453_5497_1_rp_2026.tif) liefert das Gelände im 1-m-Raster. Weitere Kacheln gibt es im GeoShop für [Gebäude](https://geoshop.rlp.de/opendata-geb3dlo.html) und [Gelände](https://geoshop.rlp.de/opendata-dgm1.html).

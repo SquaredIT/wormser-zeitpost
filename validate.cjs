@@ -40,6 +40,22 @@ console.log('Gerechtigkeitsbrunnen aus Blender geprüft, '+parts.reduce((sum,p)=
 const w=fs.readFileSync('dist/walk.js','utf8');
 const rec=vm.runInNewContext(fs.readFileSync('dist/daten.js','utf8')+';'+fs.readFileSync('dist/bildarchiv.js','utf8')+';({records,townPictures,findPictures})',{document:{addEventListener(){}}});
 const views=vm.runInNewContext(w.slice(w.indexOf('const views='), w.indexOf(' const obstacles='))+';views');
+const air=vm.runInNewContext(fs.readFileSync('dist/luftbilder.js','utf8')+';({airAreas,airDates,airYears,airRoute,airHash})',{document:{addEventListener(){}}});
+for(const [area,place] of Object.entries(air.airAreas)){
+ assert.ok(views[place.site],area);
+ for(const pair of air.airYears){
+  const route=air.airRoute(air.airHash(area,pair));
+  assert.equal(route.area,area);
+  assert.equal(route.years,pair);
+  for(const year of pair.split('-')){
+   assert.ok(air.airDates[year].endsWith('.'+year));
+   exists('luftbilder/'+area+'/'+year+'.jpg')
+  }
+ }
+}
+assert.equal(air.airRoute('#luftbilder').area,'innenstadt');
+for(const hash of ['#luftbilderx','#luftbilder/constructor','#luftbilder/dom/2025-1997','#luftbilder/bahnhof/2001-2020'])assert.equal(air.airRoute(hash),undefined);
+console.log('Luftbilder, Jahrespaare, Direktlinks und zugehörige 3D-Orte geprüft.');
 assert.equal(Object.keys(views).length,7);
 assert.equal(Object.values(views).flat().length,32);
 for (let [id,locations] of Object.entries(views)){
@@ -71,5 +87,5 @@ for(const icon of [...manifest.icons,{src:'assets/apple-touch-icon.png',sizes:'1
  assert.equal(png.readUInt32BE(16)+'x'+png.readUInt32BE(20),icon.sizes);
 }
 console.log('App-Manifest und Installationsicons geprüft.');
-for(const f of ['walk.js','app.js','daten.js','bildarchiv.js','sw.js',...fs.readdirSync('dist/world').filter(f=>f.endsWith('.js')).map(f=>'world/'+f)])require('node:child_process').execFileSync(process.execPath,['--check','dist/'+f]);
+for(const f of ['walk.js','app.js','daten.js','bildarchiv.js','luftbilder.js','sw.js',...fs.readdirSync('dist/world').filter(f=>f.endsWith('.js')).map(f=>'world/'+f)])require('node:child_process').execFileSync(process.execPath,['--check','dist/'+f]);
 console.log(Object.keys(views).length+' Modelle, '+Object.values(views).flat().length+' Blickpunkte, '+rec.townPictures.length+' Innenstadtansichten. Quellen und Vorschaubilder vollständig.');

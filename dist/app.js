@@ -1,6 +1,7 @@
 "use strict";
 const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
 const icons={
+ layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
  search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2.4 5.6L22 22',
  cube:'M2.8 7l9.2-5 9.2 5v10L12 22l-9.2-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5',
  play:'M6 4l13 8-13 8z',pause:'M8 5v14m8-14v14',
@@ -223,7 +224,7 @@ panel.onkeydown=e=>{
 panel.onclose=()=>{
  if(panel.open)return;
  if(!$('#walk').open)ensureMap();
- if(isArchiveHash(location.hash)){
+ if(isArchiveHash(location.hash)||airRoute(location.hash)){
   if(history.state?.fromWorms)history.back();else history.replaceState(null,'','#'+curr().id)
  }
  if(modal==='film')endFilm();modal='';if($('#toast'))document.body.append($('#toast'));stopReading();document.body.classList.remove('locked');if(!$('#walk').open&&prevFocus?.isConnected)prevFocus.focus({preventScroll:true})};
@@ -397,7 +398,7 @@ async function setupOffline(button){
     }else{
      const cache=await caches.open(cacheName);
      const current=curr().id;
-     const assets=['./','impressum.html','datenschutz.html','style.css','zeitpost.css','daten.js','app.js','bildarchiv.js','walk.js',
+     const assets=['./','impressum.html','datenschutz.html','style.css','zeitpost.css','daten.js','app.js','bildarchiv.js','luftbilder.js','walk.js',
       'manifest.webmanifest','assets/signet.svg','assets/icon-192.png','assets/icon-512.png','assets/worms.svg',
       'fonts/GrenzeGotisch.woff2','fonts/Alegreya.woff2','fonts/DMSans_400Regular.woff2','fonts/DMSans_700Bold.woff2','fonts/DMMono_400Regular.woff2',
       file('bruecke-alt'),file(current+'-alt'),...stops.flatMap(s=>['thumb/'+s.id+'-alt.jpg',thumb(s.id+'-alt')])];
