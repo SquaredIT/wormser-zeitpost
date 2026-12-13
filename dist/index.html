@@ -4,6 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wormser Zeitpost · Worms am Rhein entdecken</title>
 <meta name="description" content="Neun Orte in Worms. Entdecke den Stadtplan von 1878, vergleiche alte Postkarten mit neueren Fotos und gestalte deine eigene Zeitpost.">
+<meta name="author" content="Artur Kokoev · digiak.ai">
 <meta name="theme-color" content="#fcfaf3">
 <link rel="canonical" href="https://wormser-zeitpost.de/">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,7 +22,7 @@
   <nav aria-label="Ansicht"><button id="showmap" aria-pressed="true"><i data-icon="map"></i>Stadtkarte</button><button id="showtime" aria-pressed="false"><i data-icon="history"></i>Zeitleiste</button><button id="cityalbum" aria-haspopup="dialog"><i data-icon="image"></i>Bildarchiv</button><button id="show3d" aria-haspopup="dialog"><i data-icon="cube"></i>3D<span>-Rundgang</span></button></nav>
   <div class="tools">
     <button class="icon" id="sound" title="Klang einschalten" aria-label="Klang einschalten" aria-pressed="false"><i data-icon="mute"></i></button>
-    <button class="icon" id="about" title="Über die Zeitpost und Quellen" aria-label="Über die Zeitpost und Quellen"><i data-icon="info"></i></button>
+    <button class="icon" id="about" title="Über die Zeitpost, Offline-Speicher und Quellen" aria-label="Über die Zeitpost, Offline-Speicher und Quellen"><i data-icon="info"></i></button>
     <button class="btn red write" aria-label="Postkarte schreiben"><i data-icon="pen"></i><span>Postkarte schreiben</span></button>
   </div>
 </header>
@@ -45,6 +46,11 @@
 <footer><button class="icon turn" id="prev" title="Voriger Ort" aria-label="Voriger Ort"><i data-icon="left"></i></button>
  <div id="strip" aria-label="Alle Stationen"></div>
  <button class="icon turn" id="next" title="Nächster Ort" aria-label="Nächster Ort"><i data-icon="right"></i></button>
+ <div class="byline">
+  <span>Ein Herzensprojekt von <a href="https://digiak.ai/" target="_blank" rel="noopener noreferrer">digiak.ai</a></span>
+  <a href="impressum.html">Impressum</a>
+  <a href="datenschutz.html">Datenschutzerklärung</a>
+ </div>
 </footer>
 <dialog id="panel" aria-labelledby="modal-title"><div id="inside"></div></dialog>
 <dialog id="walk" aria-label="Worms um 1900 in 3D"></dialog>

@@ -106,9 +106,12 @@ function restoreImage(id,back='',reset=true){
  plate=id;plateBack=back;
  if(reset)platePosition=43;
  show('restoration',r.title,'<div class="rest-wrap"><div class="pair art-pair '+id+'"><img src="'+file(r.art)+'" alt="KI-Rekonstruktion in Farbe"><div class="before"><img src="'+file(k)+'" alt="'+images[k].title+'"></div><div class="divider"><span>'+icon('left')+icon('right')+'</span></div><input id="swipe" aria-label="Anteil des Originals" type="range" min="0" max="100" step="1" value="'+platePosition+'"></div><div class="plate-text"><span class="kicker">'+stops[get(id)].name+'</span><h3>Original und KI-Bild</h3><p>'+r.look+'</p><div class="pairbar row"><button data-mix="100">Original</button><button data-mix="50">Beide</button><button data-mix="0">KI-Bild</button></div><p>Links ist das Original, rechts die KI-Rekonstruktion. Farben, Personen und feine Details wie Schriften können abweichen.</p><button class="under" data-image="'+k+'">'+icon('fit')+'Original vergrößern</button>'+credit(k)+'</div></div>',back);
- const input=$('#swipe');
- input.oninput=()=>{platePosition=+input.value;$('.art-pair').style.setProperty('--pos',platePosition+'%');input.setAttribute('aria-valuetext',platePosition+' Prozent Original');$$('[data-mix]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.mix===platePosition))};
- input.oninput();$$('[data-mix]').forEach(el=>el.onclick=()=>{input.value=el.dataset.mix;input.oninput()})
+ const buttons=$$('[data-mix]');
+ const setPosition=bindComparison('Original',value=>{
+  platePosition=value;
+  buttons.forEach(el=>el.setAttribute('aria-pressed',+el.dataset.mix===value))
+ });
+ buttons.forEach(el=>el.onclick=()=>setPosition(+el.dataset.mix))
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');

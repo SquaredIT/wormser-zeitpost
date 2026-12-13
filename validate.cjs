@@ -17,6 +17,11 @@ for(let [key,pic] of Object.entries(data.images)){
 for(const f of ['index.html','app.js','style.css','assets/rhein.mp3','assets/worms.svg','assets/signet.svg'])exists(f);
 for(const [,p] of fs.readFileSync('dist/style.css','utf8').matchAll(/url\((fonts\/.*?)\)/g))exists(p);
 assert.ok(!fs.readFileSync('dist/index.html','utf8').includes('iframe'));
+for(const name of ['impressum.html','datenschutz.html']){
+ exists(name);
+ assert.ok(fs.readFileSync('dist/index.html','utf8').includes('href="'+name+'"'),name);
+ assert.ok(fs.readFileSync('dist/'+name,'utf8').includes('mailto:info@digiak.ai'),name);
+}
 console.log(data.stops.length+' Orte, '+data.chronology.length+' Szenen, '+Object.keys(data.images).length+' Bildquellen. Alle lokalen Dateien vorhanden.');
 for(const k of Object.keys(data.images))exists('mini/'+k+'.jpg');
 assert.ok(fs.statSync('dist/mini/1878.jpg').size<100000,'Stadtplan als kleine Vorschau liefern');

@@ -260,6 +260,45 @@ function answer(i){
  fact.innerHTML='<b>'+(ok?'Richtig. ':'Die Auflösung. ')+'</b>'+s.fact+(s.id==='bruecke'?'<br><button data-image="photo4-print" class="under">Abbruchfoto von 1951 ansehen</button>':'');
  $$('[data-answer]').forEach((el,j)=>{el.setAttribute('aria-pressed',i===j);el.classList.toggle('right',j===s.answer)});
 }
+// Drag on the whole photo. Keep the native range for keyboard and assistive input.
+function bindComparison(label,remember){
+ const input=$('#swipe'),pair=input.closest('.pair');
+ function setPosition(pos){
+  pair.style.setProperty('--pos',pos+'%');
+  const percent=Math.round(pos);
+  input.value=percent;
+  input.setAttribute('aria-valuetext',percent+' Prozent '+label);
+  remember(percent)
+ }
+ input.oninput=()=>setPosition(+input.value);
+ input.oninput();
+ let drag;
+ const moveTo=x=>setPosition(clamp((x-drag.left)*100/drag.width,0,100));
+ pair.onpointerdown=e=>{
+  if(drag||!e.isPrimary||e.button!==0)return;
+  const {left,width}=pair.getBoundingClientRect();
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left,width,active:e.pointerType!=='touch'};
+  pair.setPointerCapture(e.pointerId);
+  if(drag.active){e.preventDefault();input.focus({preventScroll:true});moveTo(e.clientX)}
+ };
+ pair.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  // Wait for horizontal intent so scrolling over a photo never moves the divider.
+  if(!drag.active){
+   const dx=Math.abs(e.clientX-drag.x),dy=Math.abs(e.clientY-drag.y);
+   if(dx<4||dy>dx)return;
+   drag.active=true
+  }
+  moveTo(e.clientX)
+ };
+ pair.onpointerup=e=>{
+  if(drag?.id!==e.pointerId)return;
+  if(drag.active||Math.abs(e.clientY-drag.y)<6)moveTo(e.clientX);
+  drag=null
+ };
+ pair.onpointercancel=pair.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null};
+ return setPosition
+}
 let compareReturn='',lastFrac=49;
 let secondPair=false;
 function compare(back='',extra=false){
@@ -272,8 +311,8 @@ function compare(back='',extra=false){
  }
  show('comparison',s.name+' im Vergleich','<div class="comparewrap">'+pairButton+'<div class="pair '+(s.tall?'tall ':'')+s.id+'"><img src="'+file(r)+'" alt="'+images[r].title+'"><div class="before"><img src="'+file(l)+'" alt="'+images[l].title+'"></div><div class="divider"><span>'+icon('left')+icon('right')+'</span></div><input id="swipe" aria-label="Anteil der früheren Ansicht in Prozent" type="range" min="0" max="100" step="1" value="'+lastFrac+'"></div><div class="row pairbar"><button data-frac="100">'+s.year+'</button><button data-frac="50">Vergleichen</button><button data-frac="0">'+s.to+'</button></div><p>'+s.clue+'</p><div class="comparefoot"><button class="under" data-image="'+l+'">Früheres Bild öffnen</button><button class="under" data-image="'+r+'">Späteres Bild öffnen</button></div><h4>Weitere Ansichten</h4>'+gallery(s.archive.filter(k=>![l,r].includes(k)))+'<details><summary>Bildquellen und Perspektiven</summary><p>Die Aufnahmen zeigen das Motiv aus unterschiedlichen Blickwinkeln. Die Ausschnitte sind nicht deckungsgleich.</p>'+credit(l)+credit(r)+'</details></div>',back);
  $$('[data-pair]').forEach(b=>b.onclick=()=>{lastFrac=49;compare(back,b.dataset.pair==='tower')});
- const input=$('#swipe');input.oninput=()=>{lastFrac=+input.value;$('.pair').style.setProperty('--pos',lastFrac+'%');input.setAttribute('aria-valuetext',lastFrac+' Prozent frühere Ansicht')};input.oninput();
- $$('[data-frac]').forEach(b=>b.onclick=()=>{input.value=b.dataset.frac;input.oninput()})
+ const setPosition=bindComparison('frühere Ansicht',value=>{lastFrac=value});
+ $$('[data-frac]').forEach(b=>b.onclick=()=>setPosition(+b.dataset.frac))
 }
 const pictureNote={
 ...Object.fromEntries(Object.entries(images).filter(([,v])=>v.short).map(([k,v])=>[k,v.short])),
@@ -323,6 +362,11 @@ function enlarge(k,back,list){
 }
 function about(){
  show('about','Die Wormser Zeitpost','<div class="aboutbody"><img class="engraving" alt="Worms im Kupferstich" src="images/merian.jpg"><h3>Neun Orte und zwei Stadtpläne</h3><p>Wähle ein Motiv auf der Karte oder in der Bildleiste. Öffne die Geschichte, zieh den Trennstrich über das Bildpaar oder erkunde die Stadt in der Zeitleiste. Mit den Pfeiltasten kannst du durch die Orte blättern.</p><p>Diese unabhängige Zeitreise arbeitet mit historischen Bildern und datierten Vergleichsfotos. Die Markierungen stehen auch im Plan von 1878 für die heutigen Orte und sind dort angenähert. Gebäude und Ufer haben sich verändert.</p><h4>Worms um 1900 in 3D</h4><p>Für die Außenansichten haben wir Postkarten und Fotos mit historischen Plänen verglichen. Die sieben Modelle zeigen ausgewählte Bauzustände um 1900. Der Bahnhof ist um 1905 dargestellt. „Modell & Quellen“ erklärt die Auswahl bei jedem Ort. Im Bildarchiv findest du über die Suche Fotos, Karten und Pläne nach Motiv, Ort oder Jahr. Unter „Innenstadt & KI“ lassen sich drei separate KI-Rekonstruktionen mit ihren Vorlagen vergleichen. Abstände und Höhen sind angenähert. Farben, Geschäfte, Menschen und Teile der Umgebung sind frei gestaltet. Die Ansichten fassen mehrere Jahre zusammen.</p><p>'+link('https://wormsverlag.de/images/worms_2010_9783936118209_fl.pdf#page=21','Marktplatz im Bild')+' · '+link('https://www.worms.de/neu-de-wAssets/docs/zukunft-gestalten/planen-und-bauen/hochbau/Brunnen-Innenstadt/Formblatt_Gerechtigkeitsbrunnen.pdf','Gerechtigkeitsbrunnen')+' · '+link('https://www.worms-erleben.de/erleben/erleben-und-feiern/kultur/Geschichte/persoenlichkeiten/hoffmann_karl.php','Karl Hofmann und der Nibelungenstil')+' · '+link('world/LICENSE.txt','Three.js (MIT)')+'</p><h4>Karten und Musik</h4><p>Aktuelle Karte vom November 2026 aus '+link('https://openfreemap.org/','OpenFreeMap')+', '+link('https://openmaptiles.org/','© OpenMapTiles')+', '+link('https://www.openstreetmap.org/copyright','© OpenStreetMap-Mitwirkende (ODbL)')+'. Der historische Plan ist zur Orientierung gedreht. Die Musik „Rheinufer“ wurde für diese Anwendung komponiert. Die Vorlesefunktion nutzt die Stimme deines Geräts.</p><h4>Quellen und Bildrechte</h4><p>Die historischen Vorlagen und neueren Fotos stammen unter anderem aus dem Stadtarchiv Worms, der Library of Congress und Wikimedia Commons. KI-Bilder sind gesondert gekennzeichnet. Sie werden verkleinert und je nach Bildschirm in Ausschnitten gezeigt. Es gilt jeweils die am Bild genannte Lizenz. Die Postkarten zum Herunterladen verwenden gemeinfreie historische Motive.</p>'+stops.map(s=>'<details><summary>'+s.name+'</summary>'+sourceLinks(s)+[s.id+'-alt',s.id+'-neu',...s.archive].map(credit).join('')+'</details>').join('')+credit('1878')+'<p class="fine">Schriften unter SIL Open Font License · '+['grenze-gotisch','alegreya','dm-sans','dm-mono','caveat'].map(f=>link('fonts/License-'+f+'.txt',f)).join(' · ')+'</p></div>');
+ $('.aboutbody').prepend($('footer .byline').cloneNode(true));
+ if('serviceWorker' in navigator&&'caches' in window&&window.isSecureContext){
+  $('.aboutbody h3').insertAdjacentHTML('beforebegin','<section class="offline"><p>Für die Offline-Nutzung speichert die Zeitpost die Startkarte und danach aufgerufene Bilder und 3D-Modelle auf diesem Gerät. Du kannst diese Daten hier wieder löschen.</p><button id="offline" class="btn line" disabled>Offline-Speicher prüfen</button><div role="status"></div></section>');
+  setupOffline($('#offline'))
+ }
  if(installPrompt){
   $('.aboutbody h3').insertAdjacentHTML('afterend',btn('line','Zeitpost installieren','down','id="installApp"'));
   $('#installApp').onclick=async e=>{
@@ -336,10 +380,41 @@ function about(){
 let installPrompt;
 window.addEventListener('beforeinstallprompt',event=>{installPrompt=event});
 window.addEventListener('appinstalled',()=>{installPrompt=null;$('#installApp')?.remove()});
-if('serviceWorker' in navigator&&window.isSecureContext){
- window.addEventListener('load',()=>{
-  navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline-Speicher nicht verfügbar',e))
- })
+async function setupOffline(button){
+ const cacheName='wormser-zeitpost-v2',status=button.nextElementSibling;
+ const workers=navigator.serviceWorker;
+ async function refresh(){
+  const active=await caches.has(cacheName);
+  button.textContent=active?'Offline-Speicher löschen':'Offline-Nutzung aktivieren';
+  button.disabled=false;
+  button.onclick=async()=>{
+   button.disabled=true;
+   status.textContent=active?'Lösche Daten …':'Speichere die Startkarte …';
+   try{
+    if(active){
+     await (await workers.getRegistration())?.unregister();
+     await caches.delete(cacheName)
+    }else{
+     const cache=await caches.open(cacheName);
+     const current=curr().id;
+     const assets=['./','impressum.html','datenschutz.html','style.css','zeitpost.css','daten.js','app.js','bildarchiv.js','walk.js',
+      'manifest.webmanifest','assets/signet.svg','assets/icon-192.png','assets/icon-512.png','assets/worms.svg',
+      'fonts/GrenzeGotisch.woff2','fonts/Alegreya.woff2','fonts/DMSans_400Regular.woff2','fonts/DMSans_700Bold.woff2','fonts/DMMono_400Regular.woff2',
+      file('bruecke-alt'),file(current+'-alt'),...stops.flatMap(s=>['thumb/'+s.id+'-alt.jpg',thumb(s.id+'-alt')])];
+     if(curr().tall)assets.push(file(current+'-neu'));
+     await cache.addAll([...new Set(assets)]);
+     await workers.register('./sw.js');
+     await workers.ready
+    }
+    status.textContent=active?'Offline-Speicher gelöscht.':'Die Startkarte ist offline verfügbar.'
+   }catch{
+    if(!active)await caches.delete(cacheName);
+    status.textContent='Änderung fehlgeschlagen. Prüfe Verbindung und Speicherplatz.'
+   }
+   await refresh()
+  }
+ }
+ try{await refresh()}catch{button.textContent='Offline-Speicher nicht verfügbar'}
 }
 
 let cardIndex=0,paintID=0,draft='',isDraft=false;
@@ -434,9 +509,6 @@ function ensureMap(){
  const modern=$('#modern');
  if(modern.hasAttribute('src'))return;
  modern.src='assets/worms.svg';
- if('serviceWorker' in navigator&&!navigator.serviceWorker.controller){
-  navigator.serviceWorker.ready.then(reg=>reg.active?.postMessage('map'))
- }
  switchLayer(0);fit();choose(selected,false)
 }
 selected=Math.max(0,get(location.hash.replace(/^#(?:3d\/)?/,'')));
