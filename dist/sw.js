@@ -1,6 +1,7 @@
 'use strict';
 const cacheName='wormser-zeitpost-v1';
-const home=new URL('./',self.registration.scope).href;
+const home=new URL('./',self.registration.scope);
+const indexPath=new URL('index.html',home).pathname;
 const shell=['./','style.css','zeitpost.css','daten.js','app.js','bildarchiv.js','walk.js',
  'manifest.webmanifest','assets/signet.svg','assets/icon-192.png','assets/icon-512.png'];
 
@@ -25,10 +26,11 @@ self.addEventListener('message',event=>{
 self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);
  if(request.method!=='GET'||url.origin!==self.location.origin||request.headers.has('range'))return;
- const isHome=url.pathname===new URL(home).pathname||url.pathname===new URL('index.html',home).pathname;
+ const isHome=url.pathname===home.pathname||url.pathname===indexPath;
  if(!isHome&&!/\.(css|js|webmanifest|svg|png|jpg|woff2)$/.test(url.pathname))return;
- const key=isHome?home:request;
- const response=fetch(request);
+ const key=isHome?home.href:request;
+ const revalidate=isHome||/\.(css|js|webmanifest)$/.test(url.pathname);
+ const response=fetch(request,revalidate?{cache:'no-cache'}:{});
  event.waitUntil(response.then(r=>{
   if(!r.ok||r.redirected)return;
   const copy=r.clone();

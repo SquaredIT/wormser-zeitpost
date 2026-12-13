@@ -1,0 +1,8 @@
+AddType application/manifest+json .webmanifest
+
+# Check for a newer deployment when the app opens. Keep media on the host's default cache policy.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|webmanifest|js|css)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>
