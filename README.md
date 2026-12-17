@@ -27,6 +27,6 @@ Unter Windows kannst du `python3` durch `py -3` ersetzen. Beende den Server mit 
 
 [Handbuch und Tests](AGENTS.md) · [Historische Quellen](docs/datenquellen.md) · [Geodaten](docs/geodaten.md) · [Brunnen in Blender bearbeiten](blender/README.md)
 
-## Quellen und Nutzung
+## Lizenz und Medien
 
-Die [Bildnachweise](dist/daten.js), [Geodatenquellen](docs/geodaten.md), [Schriften](dist/fonts/) und [Three.js-Lizenz](dist/world/LICENSE.txt) dokumentieren die jeweiligen Nutzungsbedingungen.
+Der eigene Programmcode steht unter der [MIT-Lizenz](LICENSE). Für [Three.js und den GLTFLoader](dist/world/LICENSE.txt) sowie die [Schriftarten](dist/fonts/) gelten die beigefügten Lizenzen. Texte, Fotos, Karten, Luftbilder, KI-Bilder, Audio, Logos und 3D-Modelldateien sind von der Code-Lizenz ausgenommen. Beachte die jeweiligen [Bildnachweise](dist/daten.js) und [Geodatenquellen](docs/geodaten.md).

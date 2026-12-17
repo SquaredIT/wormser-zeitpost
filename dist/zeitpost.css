@@ -11,6 +11,8 @@ footer{row-gap:0}
 .byline{grid-column:1/-1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:20px;font-size:.84rem;color:var(--muted)}
 .byline a{display:inline-flex;align-items:center;min-height:31px;text-underline-offset:3px}
 .byline span a{color:var(--red);font-weight:bold;text-decoration:none}
+.byline .source-link{color:var(--red);font-weight:700;gap:4px;text-decoration:none}
+.byline .source-link:is(:hover,:focus-visible){text-decoration:underline}
 .aboutbody .byline{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:16px}
 .offline{margin-top:22px;padding:16px;background:var(--tan);border-radius:8px}
 .offline p{margin:0 0 12px;font-size:.96rem}
@@ -26,6 +28,13 @@ footer{row-gap:0}
  .byline{font-size:.875rem;column-gap:16px}
  .byline span{width:100%;text-align:center}
  .byline a{min-height:40px}
+}
+@media(max-width:380px){
+ .byline{column-gap:12px;font-size:.81rem}
+ .source-link svg{display:none}
+}
+@media(max-width:350px){
+ .byline{column-gap:9px;font-size:.775rem}
 }
 h1,h2,h3,h4,.dialogbar h2{font-weight:620;letter-spacing:-.022em}
 .kicker{font-family:var(--serif);font-size:.95rem;font-weight:700;letter-spacing:.11em}
