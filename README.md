@@ -14,6 +14,12 @@ python3 -m http.server 8117 --bind 127.0.0.1 --directory dist
 
 Unter Windows kannst du `python3` durch `py -3` ersetzen. Beende den Server mit Strg+C. Der 3D-Rundgang lädt JavaScript-Module über HTTP. Die App läuft ohne Paketinstallation oder API-Schlüssel.
 
+## Vertonung und Postkarten
+
+Unter „Geschichte lesen“ startet „Vorlesen“ die Aufnahme des gewählten Ortes. In der Zeitreise folgt der Bildwechsel der Erzählung. Die 9 Geschichten und 18 Szenen wurden mit der deutschen KI-Stimme Hendryk in ElevenLabs v4 vertont. Die MP3-Dateien liegen in [dist/audio](dist/audio/). Die Musik „Rheinufer“ lässt sich separat ausschalten.
+
+„Postkarte schreiben“ bietet Hoch- und Querformat. Gruß, Vorschau und PNG entstehen lokal im Browser.
+
 ## Mitmachen
 
 **Du kennst Worms?** [Schreib uns einen Hinweis](https://github.com/SquaredIT/wormser-zeitpost/issues/new). Nenne den Ort, den ungefähren Zeitraum und möglichst einen Quellenlink. Auch Ideen, Erinnerungen und Fehlermeldungen helfen. Verlinke historische Bilder bevorzugt im Originalarchiv.
