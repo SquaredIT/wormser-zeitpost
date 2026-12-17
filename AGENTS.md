@@ -1,6 +1,6 @@
 # Wormser Zeitpost · Handbuch für Agents
 
-Diese Datei gilt für den gesamten entpackten Projektordner. Sie beschreibt den veröffentlichten Stand der **Version 3** und die Arbeit an einer lokalen Kopie. Beginne bei der Aufgabe, die der Nutzer dir gestellt hat. Ändere nur die dafür erforderlichen Bereiche.
+Lies zuerst die [Kurzanleitung](README.md). Dieses Handbuch beschreibt die Arbeit am Projekt, die historischen Quellen und die Prüfungen vor einem Pull Request.
 
 ## 1. In zwei Minuten starten
 
@@ -9,10 +9,10 @@ Die Wormser Zeitpost ist eine deutschsprachige, interaktive Stadtgeschichte. Bes
 Öffne ein Terminal im Ordner mit dieser Datei und starte einen lokalen Webserver. Unter macOS oder Linux mit Python 3 geht das so.
 
 ```bash
-python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+python3 -m http.server 8117 --bind 127.0.0.1 --directory dist
 ```
 
-Unter Windows mit dem Python-Launcher funktioniert derselbe Aufruf mit `py -3` anstelle von `python3`. Öffne [die Startseite](http://127.0.0.1:8000/) und teste [die Galerie](http://127.0.0.1:8000/#innenstadt) sowie [den Ludwigsplatz](http://127.0.0.1:8000/#3d/ludwigsplatz). Beende den Server mit Strg+C. Der direkte Doppelklick auf die HTML-Datei kann den dynamischen Import der 3D-Module blockieren.
+Unter Windows mit dem Python-Launcher funktioniert derselbe Aufruf mit `py -3` anstelle von `python3`. Öffne [die Startseite](http://127.0.0.1:8117/) und teste [das Bildarchiv](http://127.0.0.1:8117/#archiv), [die Luftbilder](http://127.0.0.1:8117/#luftbilder), [die Galerie](http://127.0.0.1:8117/#innenstadt) sowie [den Ludwigsplatz](http://127.0.0.1:8117/#3d/ludwigsplatz). Beende den Server mit Strg+C. Der direkte Doppelklick auf die HTML-Datei kann den dynamischen Import der 3D-Module blockieren.
 
 **Ein zweites Terminal** im selben Ordner reicht für die automatische Prüfung. Getestet mit Node.js 24.
 
@@ -20,26 +20,26 @@ Unter Windows mit dem Python-Launcher funktioniert derselbe Aufruf mit `py -3` a
 node validate.cjs
 ```
 
-Der Browser führt die Anwendung direkt aus. Es gibt keinen Installations- oder Buildschritt, kein Backend, keine Datenbank und keine benötigten API-Schlüssel. Externe Quellen und die Fußwegplanung brauchen Internet. Die KI-Bilder sind fertige JPEGs. Die App erzeugt zur Laufzeit keine Bilder über einen KI-Dienst.
+Der Browser führt die Dateien direkt aus. Für den lokalen Betrieb brauchst du weder Build noch Backend, Datenbank oder API-Schlüssel. Externe Quellen und die Fußwegplanung brauchen Internet. Die KI-Bilder sind fertige JPEGs. Für die drei KI-Vergleiche ist kein externer Dienst nötig.
 
 ## 2. Stand und Einstiegspunkte
 
-- **Veröffentlichung** [Wormser Zeitpost](https://wormser-zeitpost.hallo119572.chatgpt.site/) mit privatem Zugang.
-- **Quellstand** `deeec6621d0c3a19ae09d441df51cc496f514226`. Die ZIP enthält alle 202 Dateien dieses Stands und zusätzlich dieses Handbuch. Die Git-Historie ist nicht enthalten.
+- [Live-Website](https://wormser-zeitpost.de/) · [Mitmachen auf GitHub](https://github.com/SquaredIT/wormser-zeitpost)
+- **Web-App** · Die Bildersuche und der Vergleich von neun Luftbildern funktionieren auch über Direktlinks. Erst nach Wahl der Offline-Funktion wird ein Service Worker registriert. Er bevorzugt die Netzantwort und greift bei Ausfall auf bereits gespeicherte Dateien zurück.
 - **Umfang** 9 Kartenorte, 18 Stationen der Zeitreise von 1655 bis 2026, 75 dokumentierte Bildquellen, 25 ausgewählte Innenstadtansichten und 3 zusätzliche KI-Rekonstruktionen. Die Galerie verwendet eine Auswahl aus dem Bildbestand.
 - **Rundgang** 7 begehbare Orte mit 32 Blickpunkten. Die Zeitleiste umfasst einen längeren Zeitraum als die 3D-Modelle. Das Jahr einer Postkarte ist daher nicht automatisch das Modelljahr.
 
 | Ort | Karte | 3D und Modellzeit | Blicke | Zuständige Module unter `dist/world/` |
 |---|---|---|---:|---|
-| Rheinbrücke | `#bruecke` | [ab 1900](http://127.0.0.1:8000/#3d/bruecke) | 6 | `bridge.js`, `rhein.js` |
+| Rheinbrücke | `#bruecke` | [ab 1900](http://127.0.0.1:8117/#3d/bruecke) | 6 | `bridge.js`, `rhein.js` |
 | Hagendenkmal | `#hagen` | Nur Karte und Bilder | – | — |
 | Synagoge | `#synagoge` | Nur Karte und Bilder | – | — |
-| Marktplatz | `#marktplatz` | [um 1900](http://127.0.0.1:8000/#3d/marktplatz) | 5 | `stadt.js`, `kirche.js`, `brunnen.js` |
-| Dom St. Peter | `#dom` | [um 1900](http://127.0.0.1:8000/#3d/dom) | 4 | `stadt.js`, `dom.js` |
-| Lutherdenkmal | `#luther` | [um 1900](http://127.0.0.1:8000/#3d/luther) | 4 | `luther.js` |
-| Hauptbahnhof | `#bahnhof` | [um 1905](http://127.0.0.1:8000/#3d/bahnhof) | 4 | `bahnhof.js` |
-| Obermarkt | `#obermarkt` | [um 1900](http://127.0.0.1:8000/#3d/obermarkt) | 4 | `innenstadt.js` |
-| Ludwigsplatz | `#ludwigsplatz` | [um 1900](http://127.0.0.1:8000/#3d/ludwigsplatz) | 5 | `innenstadt.js` |
+| Marktplatz | `#marktplatz` | [um 1900](http://127.0.0.1:8117/#3d/marktplatz) | 5 | `stadt.js`, `kirche.js`, `brunnen.js` |
+| Dom St. Peter | `#dom` | [um 1900](http://127.0.0.1:8117/#3d/dom) | 4 | `stadt.js`, `dom.js` |
+| Lutherdenkmal | `#luther` | [um 1900](http://127.0.0.1:8117/#3d/luther) | 4 | `luther.js` |
+| Hauptbahnhof | `#bahnhof` | [um 1905](http://127.0.0.1:8117/#3d/bahnhof) | 4 | `bahnhof.js` |
+| Obermarkt | `#obermarkt` | [um 1900](http://127.0.0.1:8117/#3d/obermarkt) | 4 | `innenstadt.js` |
+| Ludwigsplatz | `#ludwigsplatz` | [um 1900](http://127.0.0.1:8117/#3d/ludwigsplatz) | 5 | `innenstadt.js` |
 
 ## 3. Wo ändere ich was?
 
@@ -59,9 +59,13 @@ Der Browser führt die Anwendung direkt aus. Es gibt keinen Installations- oder 
 | `dist/world/three.*.min.js` | Zusammengehörige Three.js-Module der Revision 180. Lizenz in `dist/world/LICENSE.txt` |
 | `dist/assets/`, `dist/fonts/` | Stadtplan von 1878, heutige Vektorkarte, Signet, Rhein-Audio und lokale Fonts samt Lizenzdateien |
 | `validate.cjs` | Lokale Prüfung der Datenbezüge, Dateien, Blickpunkte und JavaScript-Syntax |
-| `.openai/hosting.json` | Zuordnung zur bestehenden Site und statisches Auslieferungsverzeichnis |
+| `dist/luftbilder.js` | Gebiete, Jahrespaare, Quellen, Zoom und Übergänge zur 3D-Ansicht |
+| `dist/sw.js`, `dist/manifest.webmanifest` | Offline-Speicher und installierbare Web-App |
+| `blender/`, `dist/models/` | Bearbeitbarer Brunnen und GLB-Export. [Exportanleitung](blender/README.md) |
+| `docs/` | Quellen, Geodaten und lokale Vergleichsansicht |
+| `tests/mobile.py` | Optionaler Test der Touch-Bedienung, Rückwege und Speicherung |
 
-**Ladereihenfolge.** In `index.html` laufen klassische Skripte mit `defer` in der Reihenfolge `daten.js` → `app.js` → `bildarchiv.js` → `walk.js`. Sie teilen globale Bindungen. Ein Wechsel zu `type="module"` erfordert passende Importe und Exporte. Erst beim 3D-Start lädt `walk.js` das Modul `world/atelier.js` dynamisch.
+**Ladereihenfolge.** In `index.html` laufen klassische Skripte mit `defer` in der Reihenfolge `daten.js` → `app.js` → `bildarchiv.js` → `luftbilder.js` → `walk.js`. Sie teilen globale Bindungen. Ein Wechsel zu `type="module"` erfordert passende Importe und Exporte. Erst beim 3D-Start lädt `walk.js` das Modul `world/atelier.js` dynamisch.
 
 **Navigation.** `choose()` synchronisiert Karte, Bildleiste und Detailkarte. `show()`, `goBack()` und `panel.onclose` verwalten den Inhaltsdialog. Darüber hinaus besitzt der Rundgang den Dialog `#walk`. Teste nach Änderungen den Rückweg aus dem Bildbetrachter, den Schließen-Knopf, Escape und die Browser-Zurücktaste. Ein direkter Einstieg über einen Link und ein Einstieg über die Galerie haben unterschiedliche Verläufe.
 
@@ -83,7 +87,7 @@ In `bildarchiv.js` enthält `records[ortsId]` die Angaben hinter **Modell & Quel
 
 ### Ein Foto ergänzen
 
-1. Wähle einen stabilen Bildschlüssel. Speichere das JPEG in `dist/images/<schlüssel>.jpg` und eine kleine Vorschau in `dist/mini/<schlüssel>.jpg`. Die Karte `1878` ist ein Sonderfall in `dist/assets/1878.jpg`.
+1. Wähle einen stabilen Bildschlüssel. Speichere das JPEG in `dist/images/<schlüssel>.jpg` und eine kleine Vorschau in `dist/mini/<schlüssel>.jpg`. Die Karte `1878` liegt in `dist/assets/1878.jpg`. Auch sie hat eine Vorschau in `dist/mini/`.
 2. Ergänze in `daten.js` den Eintrag `images[schlüssel]` mit `title`, `date`, `credit`, `url`, `license`, `licenseUrl` und `short`. Prüfe Urheber, Archivsignatur, Lizenz und Link zum konkreten Objekt. Behalte vorhandene Namensnennungen und Lizenzangaben bei.
 3. Verknüpfe das Bild je nach Zweck mit `stops[].archive`, `townGroups`, `records[ortsId].photos`, einem Blickpunkt oder der Chronik. Das Verzeichnis `thumb/` enthält die neun separaten Startmotive für Karte und Bildleiste.
 4. Öffne Vorschau und Vollbild. Prüfe Titel, Datum, Bildausschnitt, Quelle, Lizenzlink und die Rückkehr zur richtigen Galerie. Texte landen teilweise über `innerHTML` in der Oberfläche. Übernimm kein ungeprüftes fremdes HTML.
@@ -102,7 +106,7 @@ Lege die KI-Datei in `images/` und `mini/` ab. Ergänze in `records` die Felder 
 
 ## 5. Rundgang und 3D-Modelle
 
-Die Gebäude und Figuren entstehen aus JavaScript-Geometrien. Die Bilder dienen als Vorlagen und Vergleichsmaterial. Die Szene lässt sich durch Änderungen an den jeweiligen Modulfunktionen bearbeiten. Separate Blender-Dateien oder fotogrammetrische Rohdaten gehören nicht zum Projekt.
+Die Gebäude und Figuren entstehen aus JavaScript-Geometrien. Die Bilder dienen als Vorlagen und Vergleichsmaterial. Die Szene lässt sich durch Änderungen an den jeweiligen Modulfunktionen bearbeiten. Eine Ausnahme ist der Gerechtigkeitsbrunnen in [Blender](blender/README.md). Die Ansicht [am Brunnen](http://127.0.0.1:8117/#3d/marktplatz/2) lädt bei WebGL das GLB-Modell nach. Bei einem Ladefehler und ohne WebGL bleibt die vereinfachte Geometrie aus `brunnen.js` sichtbar. Prüfe deshalb, ob der Modellabruf erfolgreich war.
 
 ### Kamera und Bewegung
 
@@ -131,7 +135,7 @@ Der bevorzugte Renderer nutzt WebGL2. Falls der Browser keinen Kontext bereitste
 
 ## 7. Tests vor der Übergabe
 
-`node validate.cjs` läuft aus dem Projektstamm. Das Skript prüft unter anderem die Datenreferenzen, vorhandene Bilder und Vorschaudateien, die Syntax der JavaScript-Dateien und die Anzahlen der Modelle und Blickpunkte. In Version 3 stehen folgende Zahlen in der Ausgabe.
+`node validate.cjs` läuft aus dem Projektstamm. Das Skript prüft unter anderem die Datenreferenzen, vorhandene Bilder und Vorschaudateien, die Syntax der JavaScript-Dateien und die Anzahlen der Modelle und Blickpunkte. Zusätzlich laufen Prüfungen für GLB, Luftbilder, Bildersuche, Manifest und Icons. Die Ausgabe enthält unter anderem diese Zeilen.
 
 ```text
 9 Orte, 18 Szenen, 75 Bildquellen. Alle lokalen Dateien vorhanden.
@@ -139,6 +143,19 @@ Der bevorzugte Renderer nutzt WebGL2. Falls der Browser keinen Kontext bereitste
 ```
 
 Der Test liest `views` über die Textmarken `const views=` und ` const obstacles=` aus `walk.js`. Bei einem Umbau dieser Deklarationen muss auch das Auslesen angepasst werden. Bei einem beabsichtigten Ausbau die festen Erwartungen von 7 und 32 auf die neu geprüften Werte setzen. Der Test ruft externe Links nicht ab und bewertet weder historische Richtigkeit noch die visuelle Qualität.
+
+### Touch-Test mit Chromium
+
+Lass den lokalen Webserver auf Port 8117 laufen. In einem zweiten Terminal kannst du den optionalen Test in einer virtuellen Python-Umgebung ausführen.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install playwright
+.venv/bin/python -m playwright install chromium
+.venv/bin/python tests/mobile.py
+```
+
+Unter Windows verwende `py -3` und `.venv\Scripts\python.exe`. Der Test simuliert Touch-Gesten. Mit der optionalen Umgebungsvariable `CHROMIUM_PATH` lässt sich ein bereits installiertes Chromium verwenden. Für Änderungen an den Dialogen und der Navigation ist ein zusätzlicher Test auf einem echten Smartphone sinnvoll.
 
 ### Manuelle Abnahme nach betroffenen Bereichen
 
@@ -154,6 +171,6 @@ Der Test liest `views` über die Textmarken `const views=` und ` const obstacles
 
 Für ein anderes statisches Hosting ist der **Inhalt von `dist/`** das Webangebot. `index.html` muss dort auf oberster Ebene liegen. Behalte relative Pfade, Dateinamen und Groß- und Kleinschreibung bei. Der Server muss JavaScript-Module mit passendem MIME-Typ ausliefern. Die URLs verwenden Hash-Fragmente und brauchen keine eigene Route pro Ort.
 
-Die private Zugangsregel der bestehenden Veröffentlichung wird vom Hosting durchgesetzt. Eine Kopie bei einem anderen Anbieter benötigt bei gewünschter Privatheit einen eigenen Zugangsschutz. Im Download befinden sich keine Anmeldedaten. Eine lokale Änderung aktualisiert die bestehende Site nicht automatisch. Bei Arbeiten an der Live-Version zuerst den aktuellen Stand abrufen, damit neuere Änderungen erhalten bleiben.
+Die Live-Seite aktualisiert sich über den produktiven Branch. Reiche Beiträge per Pull Request ein. Prüfe vor dem Zusammenführen `npm run build` und die geänderten Ansichten. Bei einer eigenen Kopie ersetze vor einer Veröffentlichung die Angaben im Impressum und Datenschutz, die kanonische URL und projektbezogene Links. Passe die dazugehörigen Prüfungen in `validate.cjs` an.
 
-Halte bei der Übergabe kurz fest, was geändert wurde, welche Quellen die Änderung stützen, welche Details geschätzt sind, welche Tests bestanden haben und was offen geblieben ist. Aktualisiere dieses Handbuch bei Änderungen an Einstiegspunkten, Datenformaten oder Umfang.
+Halte bei der Übergabe fest, welche Dateien und Quellen sich geändert haben, was geschätzt ist und welche Tests erfolgreich waren. Aktualisiere bei Änderungen an Einrichtung oder Datenformaten auch die Anleitung.
