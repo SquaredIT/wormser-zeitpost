@@ -33,7 +33,7 @@ const zoomBtn=(k,detail='Bild im Vollformat')=>'<button class="icon enlarge" ari
 const btn=(cls,txt,ic,attrs='')=>'<button class="btn '+cls+'" '+attrs+'>'+(ic?icon(ic):'')+txt+'</button>';
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const panel=$('#panel'),inside=$('#inside'),canvas=$('#canvas'),map=$('#map'),feature=$('#feature'),strip=$('#strip');
-let selected=0,mode='map',layer=0,picked=0,modal='',viewReturn='',notice,prevFocus,audio=$('#river'),readToken=0;
+let selected=0,mode='map',layer=0,picked=0,modal='',viewReturn='',notice,prevFocus,audio=$('#river');
 function notify(msg){const t=$('#toast');(panel.open?panel:document.body).append(t);t.hidden=false;t.textContent=msg;clearTimeout(notice);notice=setTimeout(()=>t.hidden=true,3200)}
 const get=(id)=>stops.findIndex(s=>s.id===id);
 const curr=()=>stops[selected];
@@ -209,7 +209,111 @@ const credit=k=>{
  const name=a.credit.replace(' (photo.martinkraft.com)','').replace(', via Wikimedia Commons','');
  return '<span class="piccredit">'+link(a.url,a.title)+' · '+a.date+' · '+(name==='Martin Kraft'?link('https://photo.martinkraft.com',name):name)+' · '+link(a.licenseUrl,a.license.startsWith('Public')?'Gemeinfrei':a.license)+(a.url.includes('commons.wikimedia.org')&&!name.includes('Wikimedia Commons')?' · Wikimedia Commons':'')+'</span>'
 };
-function stopReading(){readToken++;if(window.speechSynthesis)window.speechSynthesis.cancel();if($('#talk'))$('#talk').innerHTML=icon('speak')+'Vorlesen';audio.volume=.55}
+let releaseReader,backgroundMusic=true;
+function stopReading(){
+ releaseReader?.();
+ releaseReader=null
+}
+
+function setupReading(s){
+ const player=$('#narration'),button=$('#talk'),time=$('#readTime'),seek=$('#readSeek');
+ const musicButton=$('#readMusic'),originalSound=!audio.paused;
+ let disposed=false,fallback=false,utterance=null,music=backgroundMusic,score=null;
+ function syncMusic(){
+  musicButton.setAttribute('aria-pressed',music);
+  musicButton.title=music?'Musik ausschalten':'Musik einschalten';
+  musicButton.innerHTML=icon(music?'sound':'mute')+'Musik';
+  const speaking=utterance||(!fallback&&!player.paused&&!player.ended);
+  if(!speaking){
+   score?.pause();
+   if(originalSound&&audio.paused)audio.play().catch(()=>{});
+   return
+  }
+  audio.pause();
+  if(!music){score?.pause();return}
+  // A quiet local mix works on phones with hardware-only media volume.
+  if(!score){score=new Audio('assets/rhein-leise.mp3');score.loop=true}
+  if(score.paused)score.play().catch(error=>{
+   if(!disposed&&error.name!=='AbortError'){music=false;syncMusic()}
+  })
+ }
+ musicButton.onclick=()=>{music=!music;backgroundMusic=music;syncMusic()};
+ syncMusic();
+ const clock=seconds=>Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
+ function label(symbol,text){
+  button.innerHTML=icon(symbol)+text
+ }
+ function update(){
+  if(disposed||fallback)return;
+  const playing=!player.paused&&!player.ended;
+  syncMusic();
+  if(playing)label('pause','Pause');
+  else if(player.currentTime>0&&!player.ended)label('play','Weiter');
+  else label('speak','Vorlesen');
+  time.textContent=playing&&player.readyState<2?'Lädt …':'KI-Stimme';
+  progress()
+ }
+ function progress(){
+  if(disposed||fallback||!Number.isFinite(player.duration)||!player.duration)return;
+  const pos=player.ended?0:player.currentTime;
+  seek.hidden=false;
+  seek.max=player.duration;
+  seek.value=pos;
+  const stamp=clock(pos)+' / '+clock(player.duration);
+  seek.setAttribute('aria-valuetext',stamp);
+  time.textContent=stamp
+ }
+ function unavailable(){
+  if(disposed||fallback)return;
+  fallback=true;
+  player.pause();
+  syncMusic();
+  seek.hidden=true;
+  time.textContent='Aufnahme nicht verfügbar';
+  if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
+   label('speak','Gerätestimme')
+  }else{
+   label('repeat','Erneut laden')
+  }
+ }
+ function deviceVoice(){
+  if(utterance){speechSynthesis.cancel();utterance=null;syncMusic();label('speak','Gerätestimme');return}
+  const text=s.title+(/[.!?]$/.test(s.title)?' ':'. ')+s.story+' '+s.fact;
+  const voice=new SpeechSynthesisUtterance(text);
+  voice.lang='de-DE';voice.rate=.94;
+  voice.onend=voice.onerror=e=>{
+   if(disposed||utterance!==voice)return;
+   utterance=null;syncMusic();label('speak','Gerätestimme');
+   if(e.type==='error')notify('Auf diesem Gerät ist keine Vorlesestimme verfügbar.')
+  };
+  utterance=voice;syncMusic();
+  label('stop','Anhalten');speechSynthesis.speak(voice)
+ }
+ button.onclick=()=>{
+  if(fallback&&window.speechSynthesis&&window.SpeechSynthesisUtterance){deviceVoice();return}
+  if(!player.paused){player.pause();syncMusic();return}
+  if(fallback||!player.src){
+   fallback=false;
+   player.src='audio/'+s.id+'.mp3'
+  }
+  player.play().catch(error=>{
+   if(error.name!=='AbortError')unavailable()
+  });
+  syncMusic()
+ };
+ player.onplay=player.onplaying=player.onpause=player.onended=update;
+ player.ontimeupdate=player.ondurationchange=progress;
+ player.onerror=unavailable;
+ seek.oninput=()=>{player.currentTime=+seek.value;progress()};
+ releaseReader=()=>{
+  disposed=true;
+  if(utterance)speechSynthesis.cancel();
+  player.pause();
+  player.removeAttribute('src');player.load();
+  if(score){score.pause();score.removeAttribute('src');score.load()}
+  if(originalSound&&audio.paused)audio.play().catch(()=>{})
+ }
+}
 function show(type,title,body,back=''){
  stopReading();
  if(!panel.open){prevFocus=document.activeElement;panel.showModal();document.body.classList.add('locked')}
@@ -227,7 +331,7 @@ panel.onclose=()=>{
  if(isArchiveHash(location.hash)||airRoute(location.hash)){
   if(history.state?.fromWorms)history.back();else history.replaceState(null,'','#'+curr().id)
  }
- if(modal==='film')endFilm();modal='';if($('#toast'))document.body.append($('#toast'));stopReading();document.body.classList.remove('locked');if(!$('#walk').open&&prevFocus?.isConnected)prevFocus.focus({preventScroll:true})};
+ modal='';if($('#toast'))document.body.append($('#toast'));stopReading();document.body.classList.remove('locked');if(!$('#walk').open&&prevFocus?.isConnected)prevFocus.focus({preventScroll:true})};
 panel.onclick=e=>{if(e.target===panel){const b=panel.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close()}};
 function album(){
  const s=curr(),list=placePictures(s);
@@ -243,17 +347,13 @@ function routeTo(s){
 }
 function tell(){
  const s=curr(),k=s.id+'-alt',a=answers[s.id];
- show('story',s.name,'<div class="storybody"><div class="storypic"><button data-image="'+k+'" aria-label="Bild öffnen"><img src="'+file(k)+'" alt="'+images[k].title+'"></button>'+zoomBtn(k)+'<div>'+credit(k)+'</div></div><div class="copy"><div class="kicker">'+s.area+' · '+s.year+'</div><h3>'+s.title+'</h3><p>'+s.story+'</p>'+
+ show('story',s.name,'<div class="storybody"><div class="storypic"><button data-image="'+k+'" aria-label="Bild öffnen"><img src="'+file(k)+'" alt="'+images[k].title+'"></button>'+zoomBtn(k)+'<div>'+credit(k)+'</div></div><div class="copy"><div class="kicker">'+s.area+' · '+s.year+'</div><h3>'+s.title+'</h3>'+
+ '<div class="reader">'+btn('light','Vorlesen','speak','id="talk"')+'<button id="readMusic" aria-label="Hintergrundmusik"></button><span id="readTime">KI-Stimme</span><input id="readSeek" hidden type="range" min="0" step="0.1" value="0" aria-label="Position in der Geschichte"><audio id="narration" preload="none"></audio></div><p>'+s.story+'</p>'+
  (s.choices?'<div class="q"><strong>'+s.question+'</strong><div class="choices">'+s.choices.map((x,i)=>'<button data-answer="'+i+'">'+x+'</button>').join('')+'</div><div class="fact" role="status" hidden></div></div>':'<p>'+s.fact+'</p>')+
- '<div class="row">'+btn('solid compare','Bilder vergleichen','compare')+(window.speechSynthesis?btn('light','Vorlesen','speak','id="talk"'):'')+'</div></div></div>'+
+ '<div class="row">'+btn('solid compare','Bilder vergleichen','compare')+'</div></div></div>'+
  '<div class="more"><h4>Im Bildarchiv</h4>'+gallery([k,s.id+'-neu',...s.archive])+'<div class="row storyend">'+sourceLinks(s)+routeTo(s)+btn('line nextstory','Nächster Ort · '+stops[(selected+1)%stops.length].name,'book')+'</div></div>');
  if(a!=null)answer(a);
- if($('#talk'))$('#talk').onclick=()=>{
- if(speechSynthesis.speaking||speechSynthesis.pending){stopReading();return}
- const t=++readToken;let utt=new SpeechSynthesisUtterance(s.title+'. '+s.story+' '+s.fact);utt.lang='de-DE';utt.rate=.94;
- utt.onend=()=>{if(t===readToken)stopReading()};utt.onerror=()=>{if(t===readToken){stopReading();notify('Auf diesem Gerät ist keine Vorlesestimme verfügbar.')}};
- audio.volume=.14;$('#talk').innerHTML=icon('stop')+'Anhalten';speechSynthesis.speak(utt)
- }
+ setupReading(s);
 }
 function answer(i){
  const s=curr(),ok=i===s.answer;answers[s.id]=i;
@@ -362,7 +462,7 @@ function enlarge(k,back,list){
  };
 }
 function about(){
- show('about','Die Wormser Zeitpost','<div class="aboutbody"><img class="engraving" alt="Worms im Kupferstich" src="images/merian.jpg"><h3>Neun Orte und zwei Stadtpläne</h3><p>Wähle ein Motiv auf der Karte oder in der Bildleiste. Öffne die Geschichte, zieh den Trennstrich über das Bildpaar oder erkunde die Stadt in der Zeitleiste. Mit den Pfeiltasten kannst du durch die Orte blättern.</p><p>Diese unabhängige Zeitreise arbeitet mit historischen Bildern und datierten Vergleichsfotos. Die Markierungen stehen auch im Plan von 1878 für die heutigen Orte und sind dort angenähert. Gebäude und Ufer haben sich verändert.</p><h4>Worms um 1900 in 3D</h4><p>Für die Außenansichten haben wir Postkarten und Fotos mit historischen Plänen verglichen. Die sieben Modelle zeigen ausgewählte Bauzustände um 1900. Der Bahnhof ist um 1905 dargestellt. „Modell & Quellen“ erklärt die Auswahl bei jedem Ort. Im Bildarchiv findest du über die Suche Fotos, Karten und Pläne nach Motiv, Ort oder Jahr. Unter „Innenstadt & KI“ lassen sich drei separate KI-Rekonstruktionen mit ihren Vorlagen vergleichen. Abstände und Höhen sind angenähert. Farben, Geschäfte, Menschen und Teile der Umgebung sind frei gestaltet. Die Ansichten fassen mehrere Jahre zusammen.</p><p>'+link('https://wormsverlag.de/images/worms_2010_9783936118209_fl.pdf#page=21','Marktplatz im Bild')+' · '+link('https://www.worms.de/neu-de-wAssets/docs/zukunft-gestalten/planen-und-bauen/hochbau/Brunnen-Innenstadt/Formblatt_Gerechtigkeitsbrunnen.pdf','Gerechtigkeitsbrunnen')+' · '+link('https://www.worms-erleben.de/erleben/erleben-und-feiern/kultur/Geschichte/persoenlichkeiten/hoffmann_karl.php','Karl Hofmann und der Nibelungenstil')+' · '+link('world/LICENSE.txt','Three.js (MIT)')+'</p><h4>Karten und Musik</h4><p>Aktuelle Karte vom November 2026 aus '+link('https://openfreemap.org/','OpenFreeMap')+', '+link('https://openmaptiles.org/','© OpenMapTiles')+', '+link('https://www.openstreetmap.org/copyright','© OpenStreetMap-Mitwirkende (ODbL)')+'. Der historische Plan ist zur Orientierung gedreht. Die Musik „Rheinufer“ wurde für diese Anwendung komponiert. Die Vorlesefunktion nutzt die Stimme deines Geräts.</p><h4>Quellen und Bildrechte</h4><p>Die historischen Vorlagen und neueren Fotos stammen unter anderem aus dem Stadtarchiv Worms, der Library of Congress und Wikimedia Commons. KI-Bilder sind gesondert gekennzeichnet. Sie werden verkleinert und je nach Bildschirm in Ausschnitten gezeigt. Es gilt jeweils die am Bild genannte Lizenz. Die Postkarten zum Herunterladen verwenden gemeinfreie historische Motive.</p>'+stops.map(s=>'<details><summary>'+s.name+'</summary>'+sourceLinks(s)+[s.id+'-alt',s.id+'-neu',...s.archive].map(credit).join('')+'</details>').join('')+credit('1878')+'<p class="fine">Schriften unter SIL Open Font License · '+['grenze-gotisch','alegreya','dm-sans','dm-mono','caveat'].map(f=>link('fonts/License-'+f+'.txt',f)).join(' · ')+'</p></div>');
+ show('about','Die Wormser Zeitpost','<div class="aboutbody"><img class="engraving" alt="Worms im Kupferstich" src="images/merian.jpg"><h3>Neun Orte und zwei Stadtpläne</h3><p>Wähle ein Motiv auf der Karte oder in der Bildleiste. Öffne die Geschichte, zieh den Trennstrich über das Bildpaar oder erkunde die Stadt in der Zeitleiste. Mit den Pfeiltasten kannst du durch die Orte blättern.</p><p>Diese unabhängige Zeitreise arbeitet mit historischen Bildern und datierten Vergleichsfotos. Die Markierungen stehen auch im Plan von 1878 für die heutigen Orte und sind dort angenähert. Gebäude und Ufer haben sich verändert.</p><h4>Worms um 1900 in 3D</h4><p>Für die Außenansichten haben wir Postkarten und Fotos mit historischen Plänen verglichen. Die sieben Modelle zeigen ausgewählte Bauzustände um 1900. Der Bahnhof ist um 1905 dargestellt. „Modell & Quellen“ erklärt die Auswahl bei jedem Ort. Im Bildarchiv findest du über die Suche Fotos, Karten und Pläne nach Motiv, Ort oder Jahr. Unter „Innenstadt & KI“ lassen sich drei separate KI-Rekonstruktionen mit ihren Vorlagen vergleichen. Abstände und Höhen sind angenähert. Farben, Geschäfte, Menschen und Teile der Umgebung sind frei gestaltet. Die Ansichten fassen mehrere Jahre zusammen.</p><p>'+link('https://wormsverlag.de/images/worms_2010_9783936118209_fl.pdf#page=21','Marktplatz im Bild')+' · '+link('https://www.worms.de/neu-de-wAssets/docs/zukunft-gestalten/planen-und-bauen/hochbau/Brunnen-Innenstadt/Formblatt_Gerechtigkeitsbrunnen.pdf','Gerechtigkeitsbrunnen')+' · '+link('https://www.worms-erleben.de/erleben/erleben-und-feiern/kultur/Geschichte/persoenlichkeiten/hoffmann_karl.php','Karl Hofmann und der Nibelungenstil')+' · '+link('world/LICENSE.txt','Three.js (MIT)')+'</p><h4>Karten und Musik</h4><p>Aktuelle Karte vom November 2026 aus '+link('https://openfreemap.org/','OpenFreeMap')+', '+link('https://openmaptiles.org/','© OpenMapTiles')+', '+link('https://www.openstreetmap.org/copyright','© OpenStreetMap-Mitwirkende (ODbL)')+'. Der historische Plan ist zur Orientierung gedreht. Die Musik „Rheinufer“ wurde für diese Anwendung komponiert. Die Geschichten und die Zeitreise liest die KI-Stimme „Hendryk“ von ElevenLabs v4. Die Musik kannst du separat ausschalten. Die Aufnahmen liegen direkt bei der Zeitpost. Falls eine Ortsgeschichte nicht geladen werden kann, kannst du die Gerätestimme wählen.</p><h4>Quellen und Bildrechte</h4><p>Die historischen Vorlagen und neueren Fotos stammen unter anderem aus dem Stadtarchiv Worms, der Library of Congress und Wikimedia Commons. KI-Bilder sind gesondert gekennzeichnet. Sie werden verkleinert und je nach Bildschirm in Ausschnitten gezeigt. Es gilt jeweils die am Bild genannte Lizenz. Die Postkarten zum Herunterladen verwenden gemeinfreie historische Motive.</p>'+stops.map(s=>'<details><summary>'+s.name+'</summary>'+sourceLinks(s)+[s.id+'-alt',s.id+'-neu',...s.archive].map(credit).join('')+'</details>').join('')+credit('1878')+'<p class="fine">Schriften unter SIL Open Font License · '+['grenze-gotisch','alegreya','dm-sans','dm-mono','caveat'].map(f=>link('fonts/License-'+f+'.txt',f)).join(' · ')+'</p></div>');
  $('.aboutbody').prepend($('footer .byline').cloneNode(true));
  if('serviceWorker' in navigator&&'caches' in window&&window.isSecureContext){
   $('.aboutbody h3').insertAdjacentHTML('beforebegin','<section class="offline"><p>Für die Offline-Nutzung speichert die Zeitpost die Startkarte und danach aufgerufene Bilder und 3D-Modelle auf diesem Gerät. Du kannst diese Daten hier wieder löschen.</p><button id="offline" class="btn line" disabled>Offline-Speicher prüfen</button><div role="status"></div></section>');
@@ -418,10 +518,19 @@ async function setupOffline(button){
  try{await refresh()}catch{button.textContent='Offline-Speicher nicht verfügbar'}
 }
 
-let cardIndex=0,paintID=0,draft='',isDraft=false;
+let cardIndex=0,paintID=0,draft='',isDraft=false,cardFormat='';
 function writePost(returning=false){
  if(!returning)cardIndex=selected;
- show('post','Postkarte schreiben','<div class="postbody"><div class="preview"><canvas width="1800" height="1120" id="card" role="img" aria-label="Vorschau der persönlichen Postkarte"></canvas></div><div class="posteditor"><label>Dein Motiv<select id="motive">'+stops.map((s,i)=>'<option value="'+i+'" '+(cardIndex===i?'selected':'')+'>'+s.name+' · '+s.year+'</option>').join('')+'</select></label><label>Dein Gruß<textarea maxlength="148" rows="4" id="greet" placeholder="Grüße aus Worms …"></textarea></label><div class="postmeta"><button class="under" id="example">Textvorschlag</button><small id="rem"></small></div><div class="col">'+btn('solid','Als Bild speichern','down','id="save" disabled')+(navigator.canShare&&navigator.share?btn('line','Teilen','share','id="share" hidden'):'')+'</div><p class="fine">Der Gruß bleibt auf deinem Gerät. Du kannst die Karte als PNG herunterladen.</p><button class="under" data-image="zeno1">Originalrückseite von 1915</button></div></div>');
+ if(!cardFormat)cardFormat=matchMedia('(max-width:760px)').matches?'portrait':'landscape';
+ show('post','Postkarte schreiben','<div class="postbody"><div class="preview"><canvas width="1200" height="1500" id="card" role="img" aria-label="Vorschau der persönlichen Postkarte"></canvas></div><div class="posteditor"><div class="formats" role="group" aria-label="Kartenformat"><button data-format="portrait">Hochformat</button><button data-format="landscape">Querformat</button></div><label>Dein Motiv<select id="motive">'+stops.map((s,i)=>'<option value="'+i+'" '+(cardIndex===i?'selected':'')+'>'+s.name+' · '+s.year+'</option>').join('')+'</select></label><label>Dein Gruß<textarea maxlength="148" rows="4" id="greet" placeholder="Grüße aus Worms …"></textarea></label><div class="postmeta"><button class="under" id="example">Textvorschlag</button><small id="rem"></small></div><div class="col">'+btn('solid','Als Bild speichern','down','id="save" disabled')+(navigator.canShare&&navigator.share?btn('line','Teilen','share','id="share" hidden'):'')+'</div><p class="fine">Der Gruß bleibt auf deinem Gerät. Du kannst die Karte als PNG herunterladen.</p><button class="under" data-image="zeno1">Originalrückseite von 1915</button></div></div>');
+ for(const option of $$('[data-format]')){
+  option.setAttribute('aria-pressed',option.dataset.format===cardFormat);
+  option.onclick=()=>{
+   cardFormat=option.dataset.format;
+   $$('[data-format]').forEach(other=>other.setAttribute('aria-pressed',other===option));
+   draw()
+  }
+ }
  const msg=$('#greet');msg.value=isDraft?draft:stops[cardIndex].greeting;
  $('#motive').onchange=e=>{cardIndex=+e.target.value;if(!isDraft)msg.value=stops[cardIndex].greeting;draw()};
  msg.oninput=()=>{draft=msg.value;isDraft=true;draw()};
@@ -429,45 +538,126 @@ function writePost(returning=false){
 }
 const cache={};
 function useImage(k){if(!cache[k]){const im=new Image();im.src=file(k);cache[k]=im.decode().then(()=>im)}return cache[k]}
+// Wrap each paragraph using the same font and metrics as the PNG export.
+function greetingLines(ctx,text,width){
+ const lines=[];
+ const segmenter=typeof Intl.Segmenter==='function' ? new Intl.Segmenter('de') : null;
+ for(const part of text.split('\n')){
+  let line='';
+  for(const word of part.trim().split(/\s+/)){
+   const next=line?line+' '+word:word;
+   if(ctx.measureText(next).width<=width){line=next;continue}
+   if(line)lines.push(line);
+   line=word;
+   if(ctx.measureText(word).width<=width)continue;
+   line='';
+   const letters=segmenter?Array.from(segmenter.segment(word),s=>s.segment):Array.from(word);
+   for(const letter of letters){
+    if(line&&ctx.measureText(line+letter).width>width){lines.push(line);line=''}
+    line+=letter
+   }
+  }
+  lines.push(line)
+ }
+ return lines
+}
+function drawGreeting(ctx,text,x,y,w,h,largest){
+ const value=text.trim().replace(/\n{3,}/g,'\n\n');
+ if(!value)return;
+ // Prefer explicit line breaks. Compact excess breaks before shrinking very long greetings.
+ let lines,size,step,ascent,descent,height;
+ for(size=largest;size>=24;size-=2){
+  ctx.font=size+'px Hand';
+  const compact=size<56;
+  lines=greetingLines(ctx,compact?value.replace(/\s+/g,' '):value,w-24);
+  const metrics=lines.map(line=>ctx.measureText(line));
+  ascent=Math.max(size*.73,...metrics.map(m=>m.actualBoundingBoxAscent));
+  descent=Math.max(size*.24,...metrics.map(m=>m.actualBoundingBoxDescent));
+  step=Math.max(size*1.12,ascent+descent+size*.06);
+  height=ascent+descent+step*(lines.length-1);
+  if(height<=h)break
+ }
+ ctx.save();
+ ctx.fillStyle=ctx.strokeStyle='#163a60';ctx.lineJoin='round';ctx.lineWidth=size*.009;
+ const first=y+(h-height)/2+ascent;
+ lines.forEach((line,i)=>{
+  const base=first+i*step;
+  ctx.strokeText(line,x+12,base);ctx.fillText(line,x+12,base)
+ });
+ ctx.restore()
+}
+function paintCard(ctx,s,photo,post,value,portrait){
+ const width=portrait?1200:1800,height=portrait?1500:1120;
+ ctx.canvas.width=width;ctx.canvas.height=height;
+ ctx.imageSmoothingQuality='high';
+ // Blank paper and the actual Worms postmark come from separate parts of the 1915 scan.
+ ctx.drawImage(post,52,224,735,1024,0,0,width,height);
+ function postmark(cx,cy,r){
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();
+  ctx.drawImage(post,1474,178,442,442,cx-r,cy-r,r*2,r*2);
+  ctx.restore()
+ }
+ function picture(x,y,w,h){
+  ctx.fillStyle='#fffbf0';ctx.fillRect(x-12,y-12,w+24,h+24);
+  const scale=Math.max(w/photo.width,h/photo.height);
+  const sx=(photo.width-w/scale)*(s.id==='bruecke' ? .12 : .5);
+  const sy=(photo.height-h/scale)*(s.id==='hagen'||s.id==='marktplatz' ? .20 : .44);
+  ctx.drawImage(photo,sx,sy,w/scale,h/scale,x,y,w,h)
+ }
+ function title(name,x,y,width,size){
+  ctx.fillStyle='#1b342f';ctx.font='620 '+size+'px Post';ctx.fillText(name,x,y,width)
+ }
+ function date(x,y){
+  ctx.font='44px Mono';ctx.fillStyle='#8c402b';ctx.fillText(s.year,x,y)
+ }
+ function rule(x,y,w){
+  ctx.fillStyle='#a6744680';ctx.fillRect(x,y,w,2)
+ }
+ if(portrait){
+  if(photo.height>photo.width){
+   const w=Math.min(622,Math.round(770*photo.width/photo.height));
+   picture(48,48,w,770);
+   ctx.textAlign='center';
+   const mid=(w+1248)/2;
+   postmark(mid,237,147);
+   title('Worms',mid,526,1030-w,116);
+   title(s.name,mid,630,1060-w,84);
+   date(mid,729);
+   ctx.textAlign='left'
+  }else{
+   picture(48,48,1104,620);
+   title('Worms · '+s.name,62,772,808,80);
+   date(66,838);
+   postmark(1028,770,96)
+  }
+  rule(62,887,1076);
+  drawGreeting(ctx,value,55,922,1090,526,94)
+ }else{
+  picture(49,49,852,876);
+  title('Worms · '+s.name,45,1034,604,62);
+  ctx.textAlign='right';date(908,1032);ctx.textAlign='left';
+  title('Postkarte',992,204,440,92);
+  postmark(1601,181,139);
+  rule(992,346,743);
+  drawGreeting(ctx,value,973,374,777,696,80)
+ }
+}
 async function draw(){
  const canvas=$('#card'),ctx=canvas.getContext('2d'),s=stops[cardIndex],k=s.id+'-alt',save=$('#save'),share=$('#share'),value=$('#greet').value,token=++paintID;
  $('#rem').textContent=value.length+' / 148';save.disabled=true;if(share)share.hidden=true;
  try{
  const [photo,post]=await Promise.all([useImage(k),useImage('zeno1'),document.fonts.load('68px Hand'),document.fonts.load('600 48px Post'),document.fonts.load('24px Mono')]);if(token!==paintID||!canvas.isConnected)return;
- ctx.fillStyle='#f8eed8';ctx.fillRect(0,0,1800,1120);
- ctx.drawImage(post,0,0,1800,1120);ctx.drawImage(post,60,55,400,170,1020,28,345,148);
- const frame=[48,50,985,925];let [x,y,w,h]=frame;
- ctx.fillStyle='#fff9eb';ctx.fillRect(30,32,1021,1045);
- const sc=Math.max(w/photo.width,h/photo.height);
- ctx.save();ctx.beginPath();ctx.rect(...frame);ctx.clip();ctx.drawImage(photo,x+(w-photo.width*sc)*(s.id==="bruecke"?.105:.5),y+(h-photo.height*sc)*.44,photo.width*sc,photo.height*sc);ctx.restore();
- ctx.fillStyle='#1c3531';ctx.font='600 48px Post';ctx.fillText('Worms · '+s.name,55,1041,700);
- ctx.font='27px Mono';ctx.textAlign='right';ctx.fillText(s.year,1014,1035);
- ctx.fillStyle='#173962';ctx.textAlign='left';ctx.save();ctx.translate(1100,592);ctx.rotate(-.021);
- let lines=[],size=66;
- for(;size>=25;size-=2){
- ctx.font=size+'px Hand';lines=[];
- for(let part of value.trim().replace(/\n{3,}/g,'\n\n').split('\n')){
- let line='';
- for(let word of part.split(/\s+/)){
- let candidate=(line?line+' ':'')+word;
- if(ctx.measureText(candidate).width>612&&line){lines.push(line);line=''}
- if(ctx.measureText(word).width>612){
- for(let letter of word){if(ctx.measureText(line+letter).width>612){lines.push(line);line=''}line+=letter}
- }else line+=(line?' ':'')+word;
- }
- lines.push(line);
- }
- if(lines.length*size*1.14<503)break;
- }
- let lh=Math.min(size*1.14,450/Math.max(1,lines.length));ctx.font=Math.min(size,lh*.95)+'px Hand';lines.forEach((v,i)=>ctx.fillText(v,0,lh*i,620));ctx.restore();
- ctx.fillStyle='#705d40';ctx.font='18px Mono';ctx.fillText('WORMSER ZEITPOST   /   MOTIV '+s.year+'   /   HISTORISCHER STEMPEL',1090,1063,643);
+ canvas.classList.toggle('portrait',cardFormat==='portrait');
+ canvas.setAttribute('aria-label','Postkarte · '+s.name+' · '+s.year+' · '+value);
+ paintCard(ctx,s,photo,post,value,cardFormat==='portrait');
  canvas.toBlob(b=>{
- if(!b||token!==paintID||!canvas.isConnected)return;
+ if(token!==paintID||!canvas.isConnected)return;
+ if(!b){notify('Die Karte konnte nicht gespeichert werden.');return}
  const name='Wormser-Zeitpost-'+s.id+'.png';save.disabled=false;
  save.onclick=()=>{const el=document.createElement('a');el.href=URL.createObjectURL(b);el.download=name;document.body.appendChild(el);el.click();setTimeout(()=>{URL.revokeObjectURL(el.href);el.remove()},5000)};
  if(share){const payload={files:[new File([b],name,{type:'image/png'})]};if(navigator.canShare(payload)){share.hidden=false;share.onclick=()=>navigator.share(payload).catch(e=>{if(e.name!=='AbortError')notify('Bitte die Karte zuerst als Bild speichern.')})}}
  },'image/png');
- }catch(e){notify('Vorschau konnte nicht geladen werden. Bitte Motiv erneut wählen.')}
+ }catch(e){if(token!==paintID||!canvas.isConnected)return;notify('Vorschau konnte nicht geladen werden. Bitte Motiv erneut wählen.')}
 }
 function goBack(){
  if(!viewReturn){panel.close();return}
@@ -515,44 +705,121 @@ function ensureMap(){
 selected=Math.max(0,get(location.hash.replace(/^#(?:3d\/)?/,'').split('/')[0]));
 
 
-// Slideshow. The soundtrack and the reading positions are restored on exit.
-let pausedMusic=false,filmIndex=0, filmStep=0, filmTimer, autoPlay=false, originalSound=false, loadSeq=0;
-function endFilm(){clearInterval(filmTimer);loadSeq++;if(!originalSound)audio.pause();else audio.play().catch(()=>{});autoPlay=false}
+// Slideshow. One media element keeps the user's playback permission across scenes.
+let film;
+function endFilm(){film?.close();film=null}
+function filmMove(n){film?.move(n)}
 function startFilm(){
- pausedMusic=false;originalSound=!audio.paused;
- show('film','Worms im Wandel','<div class="cinema"><div id="still"></div><div class="filmcopy"><div id="filmyear"></div><h3 id="filmhead"></h3><p id="subtitle"></p></div></div><div id="progress"></div><div class="filmcontrols"><button id="fprev" class="icon" aria-label="Vorige Szene">'+icon('left')+'</button><button id="play" class="icon"></button><button id="fnext" class="icon" aria-label="Nächste Szene">'+icon('right')+'</button><span id="counter"></span><button id="fvolume" class="icon"></button><button id="fgoto" class="btn">Zum Ort</button></div><div id="fcredit"></div>');
+ const originalSound=!audio.paused;
+ show('film','Worms im Wandel','<div class="cinema"><div id="still"></div><div class="filmcopy"><div id="filmyear"></div><h3 id="filmhead"></h3><p id="subtitle"></p></div></div>'+
+  '<div id="progress"></div><div class="filmcontrols">'+
+  '<button id="fprev" class="icon" aria-label="Vorige Szene">'+icon('left')+'</button><button id="play" class="icon"></button><button id="fnext" class="icon" aria-label="Nächste Szene">'+icon('right')+'</button><span id="counter"></span>'+
+  '<button id="fvoice" class="filmoption">'+icon('speak')+'KI-Stimme</button><button id="fvolume" class="filmoption">'+icon('sound')+'Musik</button>'+
+  '<button id="fgoto" class="btn">Zum Ort</button></div><div id="fcredit"></div><audio id="filmVoice" preload="none"></audio>');
+ const voice=$('#filmVoice'),musicButton=$('#fvolume'),voiceButton=$('#fvoice'),play=$('#play'),cinema=$('.cinema');
+ const last=chronology.length-1,rest=.45;
+ let index=0,step=0,playing=true,narrated=true,music=backgroundMusic,unavailable=false,notified=false,closed=false;
+ let lastTick=0,stalled=0,lastPosition=0,serial=0;
+ // On devices with hardware-only volume use the same music mixed down by 18 dB.
+ audio.volume=.12;
+ const score=audio.volume<.2 ? audio : new Audio('assets/rhein-leise.mp3');
+ if(score!==audio){audio.pause();score.loop=true;score.currentTime=audio.currentTime}
+ const active=()=>playing&&!document.hidden&&!closed;
+ const reading=()=>narrated&&!unavailable;
+ function syncMusic(){
+  musicButton.title=music?'Musik ausschalten':'Musik einschalten';
+  musicButton.setAttribute('aria-pressed',music);
+  musicButton.innerHTML=icon(music?'sound':'mute')+'Musik';
+  if(score===audio)score.volume=reading() ? .12 : .55;
+  if(!active()||!music){score.pause();return}
+  if(score.paused)score.play().catch(error=>{
+   if(!closed&&error.name!=='AbortError'){music=false;syncMusic()}
+  })
+ }
+ function withoutVoice(){
+  if(!reading()||closed)return;
+  unavailable=true;
+  voice.pause();syncMusic();
+  if(!notified){notify('Aufnahme nicht verfügbar. Die Zeitreise läuft mit Text weiter.');notified=true}
+ }
+ function sync(){
+  lastTick=performance.now();stalled=0;
+  play.setAttribute('aria-label',playing?'Pause':step===1?'Wiederholen':'Abspielen');
+  play.innerHTML=icon(playing?'pause':step===1?'repeat':'play');
+  cinema.classList.toggle('paused',!active());
+  voiceButton.setAttribute('aria-pressed',narrated);
+  voiceButton.title=narrated?'KI-Stimme ausschalten':'KI-Stimme einschalten';
+  if(active()&&reading()&&!voice.ended){
+   const request=serial;
+   voice.play().catch(error=>{
+    if(serial===request&&active()&&error.name!=='AbortError')withoutVoice()
+   })
+  }else voice.pause();
+  syncMusic()
+ }
+ function loadFrame(i){
+  serial++;index=i;step=lastPosition=0;unavailable=false;
+  const [year,title,,key,detail]=chronology[i];
+  $('#fprev').disabled=i===0;$('#fnext').disabled=i===last;
+  $('#counter').textContent=(i+1)+' / '+chronology.length;
+  $('#filmyear').textContent=year;$('#filmhead').textContent=title;$('#subtitle').textContent=detail;
+  $('#fcredit').innerHTML=credit(key);
+  $$('#progress span').forEach((el,j)=>el.style.transform='scaleX('+(j<i?1:0)+')');
+  $('#still').innerHTML='<img class="shot" alt="'+images[key].title+'" src="'+file(key)+'">';
+  $('#still').style.backgroundImage='url("'+file(key)+'")';
+  if(i<last)useImage(chronology[i+1][3]).catch(()=>{});
+  voice.pause();
+  voice.src='audio/zeitreise/'+String(i+1).padStart(2,'0')+'.mp3';
+  sync()
+ }
+ function tick(){
+  if(!active())return;
+  const now=performance.now(),dt=(now-lastTick)/1000;
+  lastTick=now;
+  if(reading()){
+   // The clip, not the old fixed timer, determines the cut. Allow a short breath.
+   const length=voice.duration;
+   if(voice.ended)step=Math.max(step,length/(length+rest))+dt/(length+rest);
+   else{
+    stalled=voice.currentTime===lastPosition?stalled+dt:0;
+    lastPosition=voice.currentTime;
+    if(stalled>7||voice.error)withoutVoice();
+    else if(Number.isFinite(length))step=lastPosition/(length+rest)
+   }
+  }else if($('#still img').complete)step+=dt/10.5;
+  step=Math.min(1,step);
+  $('#progress').children[index].firstChild.style.transform='scaleX('+step+')';
+  if(step===1){
+   if(index===last){playing=false;sync()}
+   else loadFrame(index+1)
+  }
+ }
+ voice.onloadedmetadata=()=>{
+  if(!closed&&Number.isFinite(voice.duration))$('#still img').style.animationDuration=(voice.duration+rest)+'s'
+ };
  $('#progress').innerHTML=chronology.map(([y,n],i)=>'<button aria-label="'+y+' · '+n+'" data-film="'+i+'"><span></span></button>').join('');
  $$('[data-film]').forEach((el,i)=>el.onclick=()=>loadFrame(i));
- $('#play').onclick=()=>{if(filmIndex===chronology.length-1&&filmStep>=1)loadFrame(0);setPlaying(!autoPlay)};
+ play.onclick=()=>{playing=!playing;if(playing&&step===1)loadFrame(0);else sync()};
  $('#fprev').onclick=()=>filmMove(-1);$('#fnext').onclick=()=>filmMove(1);
- $('#fgoto').onclick=()=>{panel.close();navigate(get(chronology[filmIndex][2]))};
- $('#fvolume').onclick=()=>{pausedMusic=false;if(!audio.paused){audio.pause();volumeLabel()}else audio.play().then(volumeLabel).catch(volumeLabel)};
- volumeLabel();loadFrame(0);setPlaying(true);
- if(!originalSound)audio.play().then(volumeLabel).catch(volumeLabel)
+ $('#fgoto').onclick=()=>{panel.close();navigate(get(chronology[index][2]))};
+ musicButton.onclick=()=>{music=!music;backgroundMusic=music;syncMusic()};
+ voiceButton.onclick=()=>{
+  narrated=!narrated;
+  if(narrated)loadFrame(index);
+  else sync()
+ };
+ document.addEventListener('visibilitychange',sync);
+ const timer=setInterval(tick,70);
+ film={
+  move(n){loadFrame(clamp(index+n,0,last))},
+  close(){
+   closed=true;clearInterval(timer);document.removeEventListener('visibilitychange',sync);
+   voice.pause();voice.removeAttribute('src');voice.load();
+   if(score!==audio){score.pause();score.removeAttribute('src');score.load()}
+   audio.volume=.55;
+   if(!originalSound)audio.pause();else audio.play().catch(()=>{})
+  }
+ };
+ releaseReader=endFilm;
+ loadFrame(0)
 }
-function volumeLabel(){if(!$('#fvolume'))return;$('#fvolume').innerHTML=icon(audio.paused?'mute':'sound');$('#fvolume').setAttribute('aria-label',audio.paused?'Musik einschalten':'Musik ausschalten')}
-function filmMove(n){loadFrame(clamp(filmIndex+n,0,chronology.length-1))}
-function setPlaying(v){
- autoPlay=v;clearInterval(filmTimer);
- $('#play').setAttribute('aria-label',v?'Pause':'Abspielen');$('#play').innerHTML=icon(v?'pause':'play');$('.cinema').classList.toggle('paused',!v);
- if(!v){pausedMusic=!audio.paused;audio.pause();volumeLabel();return}
- if(pausedMusic){pausedMusic=false;audio.play().then(volumeLabel).catch(volumeLabel)}
- let last=performance.now();
- filmTimer=setInterval(()=>{
- const now=performance.now();if(!document.hidden&&$('#still img')?.complete)filmStep+=(now-last)/10500;last=now;
- $('#progress').children[filmIndex].firstChild.style.transform='scaleX('+Math.min(1,filmStep)+')';
- if(filmStep>=1){if(filmIndex===chronology.length-1){setPlaying(false);if(!originalSound){audio.pause();volumeLabel()}}else filmMove(1)}
- },70)
-}
-function loadFrame(i){
- filmIndex=i;filmStep=0;let [y,title,id,key,detail]=chronology[i],seq=++loadSeq;
- $('#fprev').disabled=i===0;$('#fnext').disabled=i===chronology.length-1;
- $('#counter').textContent=(i+1)+' / '+chronology.length;
- $('#filmyear').textContent=y;$('#filmhead').textContent=title;$('#subtitle').textContent=detail;
- $('#fcredit').innerHTML=credit(key);
- $$('#progress span').forEach((e,j)=>e.style.transform='scaleX('+(j<i?1:0)+')');
- $('#still').innerHTML='<img class="shot" alt="'+images[key].title+'" src="'+file(key)+'">';
- $('#still').style.backgroundImage='url("'+file(key)+'")';
- if(i+1<chronology.length&&seq===loadSeq)useImage(chronology[i+1][3]).catch(()=>{})
-}
-

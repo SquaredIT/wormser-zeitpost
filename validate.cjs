@@ -7,6 +7,16 @@ for(let s of data.stops){
  for(const id of [s.id+'-alt',s.id+'-neu',...s.archive])assert.ok(data.images[id]);
  if(s.choices)assert.ok(s.choices[s.answer]);exists('thumb/'+s.id+'-alt.jpg')
 }
+function checkAudio(file){
+ exists(file);
+ const audio=fs.readFileSync('dist/'+file);
+ assert.ok(audio.length>10000 && (audio.toString('ascii',0,3)==='ID3' ||
+  (audio[0]===0xff && (audio[1]&0xe0)===0xe0)),file+' ist keine MP3-Datei')
+}
+for(const {id} of data.stops)checkAudio('audio/'+id+'.mp3');
+data.chronology.forEach((_,i)=>checkAudio('audio/zeitreise/'+String(i+1).padStart(2,'0')+'.mp3'));
+checkAudio('assets/rhein-leise.mp3');
+console.log(data.stops.length+' Lesungen und '+data.chronology.length+' Szenen mit Hintergrundmusik vorhanden.');
 for(let [year,title,id,pic] of data.chronology){
  assert.ok(data.images[pic]&&data.stops.some(s=>s.id===id));assert.ok(parseInt(year.replace('um ',''),10)>1000&&title.length>5);
 }

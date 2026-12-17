@@ -57,6 +57,7 @@ Der Browser führt die Dateien direkt aus. Für den lokalen Betrieb brauchst du 
 | `dist/world/licht.js` | Software-Renderer für Browser ohne WebGL2 |
 | `dist/world/strasse.js` | Gemeinsam genutzte Figuren, Marktstand und Wagen |
 | `dist/world/three.*.min.js` | Zusammengehörige Three.js-Module der Revision 180. Lizenz in `dist/world/LICENSE.txt` |
+| `dist/audio/` | Vorlesestimmen der neun Orte und 18 Szenen, als lokale MP3-Dateien |
 | `dist/assets/`, `dist/fonts/` | Stadtplan von 1878, heutige Vektorkarte, Signet, Rhein-Audio und lokale Fonts samt Lizenzdateien |
 | `validate.cjs` | Lokale Prüfung der Datenbezüge, Dateien, Blickpunkte und JavaScript-Syntax |
 | `dist/luftbilder.js` | Gebiete, Jahrespaare, Quellen, Zoom und Übergänge zur 3D-Ansicht |
@@ -133,6 +134,16 @@ Der bevorzugte Renderer nutzt WebGL2. Falls der Browser keinen Kontext bereitste
 5. **3D bei ausreichenden Vorlagen** · Ergänze `records` in `bildarchiv.js`, die 3D-Ortsliste in `renderFeature()` und `places`, `views`, `obstacles` sowie `allowed()` in `walk.js`. Registriere das Modell in `atelier.js` einschließlich Import, `landscape()`, Zentrum und Radius. Prüfe den Direktlink `#3d/<id>`.
 6. **Konsistenz** · Suche nach festen Anzahlen im Metatext, in `about()` und im Prüfsystem. Einige Kartenbeschriftungen nutzen positionsabhängige CSS-Selektoren wie `:nth-child()`. Verändere die Reihenfolge der Orte nur zusammen mit einer Sichtprüfung der Karte.
 
+### Vertonung aktualisieren
+
+Unter `dist/audio/<ortsId>.mp3` liegt je Ort die Lesung von Titel, Geschichte und Zusatzinformation (`title`, `story`, `fact`). Unter `dist/audio/zeitreise/01.mp3` bis `18.mp3` liegen die zur Chronik gehörenden Tonspuren in derselben Reihenfolge wie `chronology`, beginnend bei 01. Die Erzählung jeder Szene enthält Jahr, Thema und Beschreibung in gesprochener Form. Bei Änderungen an historischen Angaben oder Reihenfolge die betroffenen Tonspuren prüfen und passend ersetzen.
+
+Die Aufnahmen stammen aus ElevenLabs v4 mit der deutschen Stimme Hendryk. Verwende für neue Aufnahmen nur die öffentlichen Geschichtstexte. Exportiere die fertige MP3 ohne Musik und ohne Zugangsdaten. Die Website braucht weder API-Schlüssel noch signierte Downloadlinks. `assets/rhein.mp3` läuft als eigene Musikspur. `assets/rhein-leise.mp3` ist derselbe Titel um 18 dB abgesenkt, für die Lesungen und Geräte mit fester Medienlautstärke.
+
+### Postkarten
+
+`paintCard()` erzeugt die Vorschau und das zu speichernde Bild auf derselben Zeichenfläche. Standard auf kleinen Bildschirmen ist 1200 × 1500, auf großen Bildschirmen 1800 × 1120. Bewahre die getrennten Flächen für Motiv, Stempel und Gruß. Wenn sich die Vorlage `zeno1` ändert, müssen auch die Ausschnitte für Papier und Poststempel überprüft werden.
+
 ## 7. Tests vor der Übergabe
 
 `node validate.cjs` läuft aus dem Projektstamm. Das Skript prüft unter anderem die Datenreferenzen, vorhandene Bilder und Vorschaudateien, die Syntax der JavaScript-Dateien und die Anzahlen der Modelle und Blickpunkte. Zusätzlich laufen Prüfungen für GLB, Luftbilder, Bildersuche, Manifest und Icons. Die Ausgabe enthält unter anderem diese Zeilen.
@@ -153,6 +164,9 @@ python3 -m venv .venv
 .venv/bin/python -m pip install playwright
 .venv/bin/python -m playwright install chromium
 .venv/bin/python tests/mobile.py
+.venv/bin/python tests/reading.py
+.venv/bin/python tests/film.py
+.venv/bin/python tests/postcard.py
 ```
 
 Unter Windows verwende `py -3` und `.venv\Scripts\python.exe`. Der Test simuliert Touch-Gesten. Mit der optionalen Umgebungsvariable `CHROMIUM_PATH` lässt sich ein bereits installiertes Chromium verwenden. Für Änderungen an den Dialogen und der Navigation ist ein zusätzlicher Test auf einem echten Smartphone sinnvoll.
