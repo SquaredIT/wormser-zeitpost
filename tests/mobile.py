@@ -1,4 +1,6 @@
 """Optionaler Test mit Playwright und Chromium gegen die lokal laufende Zeitpost."""
+import os
+
 from playwright.sync_api import sync_playwright
 
 
@@ -44,11 +46,24 @@ def check_drag(page, session):
 
 def check_mobile(base):
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
         page = browser.new_page(viewport={'width': 390, 'height': 650},
                                 has_touch=True, is_mobile=True, reduced_motion='reduce')
         session = page.context.new_cdp_session(page)
         page.goto(base + '#bruecke', wait_until='networkidle')
+        for width in (320, 390, 768, 1366):
+            page.set_viewport_size({'width': width, 'height': 650})
+            source = page.locator('footer .source-link')
+            assert source.is_visible()
+            assert source.get_attribute('href') == 'https://github.com/SquaredIT/wormser-zeitpost'
+            assert 'noreferrer' in source.get_attribute('rel').split()
+            assert page.locator('footer .byline').evaluate('(row) => row.scrollWidth <= row.clientWidth')
+        page.set_viewport_size({'width': 390, 'height': 650})
+        page.tap('#about')
+        info_source = page.locator('.aboutbody .source-link')
+        assert info_source.is_visible()
+        assert info_source.get_attribute('href') == source.get_attribute('href')
+        page.click('.close')
         page.locator('.compare').first.tap()
         check_drag(page, session)
         page.click('.close')
